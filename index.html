@@ -92,7 +92,18 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;background:#17212b;color:#fff;padding:11px 16px;border-radius:10px;max-width:90%;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 .nuevaver{position:fixed;left:12px;right:12px;bottom:84px;z-index:28;background:var(--card);border:2px solid var(--pri);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.2)}
-.nuevaver span{flex:1;font-weight:600}#toast.mal{background:#b3261e}
+.nuevaver span{flex:1;font-weight:600}
+.segmov{margin-bottom:12px}
+nav .badge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--egr);color:#fff;font-size:11px;font-weight:700;padding:0 5px;vertical-align:1px}
+.bajo{border:2px solid var(--egr)}
+.linea{border:1px solid var(--bd);border-radius:12px;padding:4px 12px 12px;margin-top:12px;position:relative}
+.linea h4{margin:10px 0 0;font-size:14px;color:var(--tx2)}
+.linea .quitar{position:absolute;top:6px;right:6px;min-height:36px;padding:4px 10px}
+.cierre h3{font-size:15px;margin:14px 0 6px}.cierre p{margin:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.kpis div{background:var(--chip);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}
+.kpis b{font-size:clamp(14px,4.2vw,17px);font-variant-numeric:tabular-nums;white-space:nowrap}.kpis small{color:var(--tx2);font-size:12px}
+.verde{color:var(--ing)}.rojo{color:var(--egr)}#toast.mal{background:#b3261e}
 #cargando{position:fixed;top:0;left:0;right:0;height:4px;z-index:40;background:linear-gradient(90deg,transparent,#f4b740,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:c 1s linear infinite}
 @keyframes c{from{background-position:-40% 0}to{background-position:140% 0}}
 @media(prefers-reduced-motion:reduce){#cargando{animation:none;background:#f4b740}}
@@ -193,6 +204,9 @@ nav button{font-size:clamp(12px,3.3vw,16px)}
         <input id="f_conceptoOtro" type="text" placeholder="¿Cuál concepto?" hidden style="margin-top:6px">
         <label for="f_personal" id="lblPersonal">Personal responsable</label>
         <select id="f_personal"></select>
+        <div id="lineas"></div>
+        <button class="sec" type="button" data-acc="lineaMas" id="btnLinea" style="margin-top:10px;width:100%">+ Agregar línea (otro pago u otro concepto)</button>
+        <div id="lineasTot" class="info" hidden></div>
         <label for="f_notas">Notas (opcional)</label>
         <input id="f_notas" type="text" autocomplete="off">
         <button class="pri grande" data-acc="guardar" id="btnGuardar">Guardar</button>
@@ -206,8 +220,7 @@ nav button{font-size:clamp(12px,3.3vw,16px)}
   </main>
   <nav>
     <button data-acc="ir" data-v="registrar" class="on">Registrar</button>
-    <button data-acc="ir" data-v="hoy">Hoy</button>
-    <button data-acc="ir" data-v="buscar">Buscar</button>
+    <button data-acc="ir" data-v="mov">Movimientos</button>
     <button data-acc="ir" data-v="caja">Caja</button>
     <button data-acc="ir" data-v="productos">Productos</button>
     <button data-acc="ir" data-v="admin" id="navAdmin" hidden>Admin</button>
@@ -332,6 +345,7 @@ function aplicarInit(d) {
   S.prods = prodsConCola(d.productos || []); S.escanerUrl = d.escanerUrl || ''; S.appUrl = d.appUrl || ''; S.adm.pend = d.pendientesTC;
   $('quien').textContent = S.u.nombre + (S.u.rol === 'admin' ? ' · admin' : '');
   $('navAdmin').hidden = S.u.rol !== 'admin';
+  pintarAlertaInv();
 }
 function mostrarApp(hoy) {
   S.hoy = hoy; S.lista.fecha = hoy; S.busca.desde = hoy; S.busca.hasta = hoy;
@@ -422,7 +436,7 @@ function colaOk(it, r) {
     if (S.prod.res && S.prod.res.p && S.prod.res.p.id === r.producto.id) S.prod.res.p = r.producto;
     if (S.vista === 'productos') { pintarResProd(true); pintarListaProd(); }
   }
-  if (S.vista === 'hoy') pintarHoy();
+  if (S.vista === 'hoy') { pintarHoy(); if (reg && reg.fecha === S.lista.fecha) cargarCierreDia(reg.fecha); }
 }
 function guardarListaHoy() { try { if (S.lista.fecha === S.hoy) localStorage.setItem('siamo_lista', JSON.stringify({ fecha: S.hoy, correo: S.u.correo, regs: S.lista.regs })); } catch (e) {} }
 /** Registros que van en la cola, para mostrarlos en Hoy mientras llegan a Google. */
@@ -523,10 +537,12 @@ function cambiarClave() {
 /* ---------- navegación ---------- */
 function ir(v) {
   if (v === 'admin' && S.u.rol !== 'admin') v = 'registrar';
+  if (v === 'mov') v = S.movUlt || 'hoy';   // «Movimientos» = Por día (hoy) o Por paciente / Por fechas (buscar)
+  if (v === 'hoy' || v === 'buscar') S.movUlt = v;
   S.vista = v;
   if (v !== 'productos') S.prod.res = null;
   ['registrar', 'hoy', 'buscar', 'caja', 'productos', 'admin'].forEach(function (x) { $('v-' + x).hidden = x !== v; });
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.className = b.dataset.v === v ? 'on' : ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.className = b.dataset.v === v || (b.dataset.v === 'mov' && (v === 'hoy' || v === 'buscar')) ? 'on' : ''; });
   window.scrollTo(0, 0);
   if (v === 'hoy') cargarLista(S.lista.fecha);
   if (v === 'buscar') pintarBuscar();
@@ -598,6 +614,7 @@ function pintarTipo() {
   $('lblConcepto').textContent = E ? 'Categoría del egreso' : 'Concepto de venta';
   $('lblPersonal').textContent = E ? 'Personal responsable (opcional)' : 'Personal responsable';
   $('cajaCedula').hidden = E;
+  if ($('lineas').children.length) repintarLineas();
   $('f_conceptoOtro').hidden = $('f_concepto').value !== 'Otro';
   if (E) { $('recuadro').innerHTML = ''; $('sugPac').hidden = true; }
   pintarEquiv();
@@ -614,7 +631,9 @@ function limpiarForm() {
   ['f_monto', 'f_paciente', 'f_cedula', 'f_sobre', 'f_notas', 'f_metodoOtro', 'f_conceptoOtro'].forEach(function (i) { $(i).value = ''; });
   $('f_metodo').value = ''; $('f_metodoOtro').hidden = true; $('recuadro').innerHTML = '';
   $('f_concepto').value = ''; $('f_personal').value = '';
+  $('lineas').innerHTML = ''; $('lineasTot').hidden = true; $('btnLinea').hidden = false;
   pintarTipo();
+  if (S.u && S.u.personal && S.cat.personal.indexOf(S.u.personal) >= 0) $('f_personal').value = S.u.personal;   // quien entra a la app
 }
 function leerForm() {
   var met = $('f_metodo').value === 'Otro' ? $('f_metodoOtro').value.trim() : $('f_metodo').value;
@@ -623,6 +642,53 @@ function leerForm() {
     paciente: $('f_paciente').value.replace(/\s+/g, ' ').trim(), cedula: S.form.tipo === 'E' ? '' : $('f_cedula').value.trim(),
     sobrenombre: S.form.tipo === 'E' ? '' : $('f_sobre').value.replace(/\s+/g, ' ').trim(),
     concepto: con, personal: $('f_personal').value, notas: $('f_notas').value.trim() };
+}
+/* ---------- varias líneas en un registro (pago dividido u otro concepto) ---------- */
+function opcLinea(sel) {
+  var E = S.form.tipo === 'E';
+  return { con: opciones(E ? S.cat.egresos : S.cat.conceptos, 'Elegir…'), met: opciones(S.cat.metodos, 'Elegir…'), per: opciones(S.cat.personal, E ? 'No aplica' : 'Elegir…') };
+}
+function agregarLinea() {
+  var c = $('lineas'), n = c.children.length + 2, o = opcLinea(), div = document.createElement('div');
+  div.className = 'linea';
+  div.innerHTML = '<h4>Línea ' + n + '</h4><button type="button" class="sec quitar" data-acc="lineaMenos" aria-label="Quitar línea ' + n + '">✕</button>' +
+    '<div class="dos"><div><label>Monto</label><input class="l_monto" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></div>' +
+    '<div><label>Método de pago</label><select class="l_metodo">' + o.met + '</select></div></div>' +
+    '<label>' + (S.form.tipo === 'E' ? 'Categoría' : 'Concepto') + '</label><select class="l_concepto">' + o.con + '</select>' +
+    '<label>Personal responsable</label><select class="l_personal">' + o.per + '</select>';
+  c.appendChild(div);
+  div.querySelector('.l_concepto').value = $('f_concepto').value === 'Otro' ? '' : $('f_concepto').value;   // por defecto: lo mismo que la línea 1
+  div.querySelector('.l_personal').value = $('f_personal').value;
+  div.querySelector('.l_monto').addEventListener('input', totalLineas);
+  div.querySelector('.l_monto').focus();
+  totalLineas();
+}
+function renumerarLineas() {
+  Array.prototype.forEach.call($('lineas').children, function (d, i) { d.querySelector('h4').textContent = 'Línea ' + (i + 2); });
+  totalLineas();
+}
+function repintarLineas() {   // al cambiar entre ingreso y egreso
+  var o = opcLinea();
+  Array.prototype.forEach.call($('lineas').children, function (d) {
+    var c = d.querySelector('.l_concepto'), p = d.querySelector('.l_personal'), vc = c.value, vp = p.value;
+    c.innerHTML = o.con; c.value = vc; if (c.value !== vc) c.value = '';
+    p.innerHTML = o.per; p.value = vp; if (p.value !== vp) p.value = '';
+  });
+}
+function leerLineas(d) {
+  return Array.prototype.map.call($('lineas').children, function (div) {
+    var x = {}; Object.keys(d).forEach(function (k) { x[k] = d[k]; });
+    x.monto = parseNum(div.querySelector('.l_monto').value); x.metodo = div.querySelector('.l_metodo').value;
+    x.concepto = div.querySelector('.l_concepto').value; x.personal = div.querySelector('.l_personal').value;
+    return x;
+  });
+}
+function totalLineas() {
+  var n = $('lineas').children.length, t = $('lineasTot');
+  if (!n) { t.hidden = true; return; }
+  var tot = parseNum($('f_monto').value) || 0;
+  Array.prototype.forEach.call($('lineas').children, function (d) { tot += parseNum(d.querySelector('.l_monto').value) || 0; });
+  t.hidden = false; t.innerHTML = 'Total: <b>' + dinero(tot, S.form.moneda) + '</b> en ' + (n + 1) + ' líneas. Cada línea queda como un registro aparte.';
 }
 function faltante(d) {
   if (!d.fecha) return 'Falta la fecha.';
@@ -667,39 +733,56 @@ function preguntarParecido(d) {
   });
 }
 function guardar() {
-  var d = leerForm(), f = faltante(d);
-  if (f) return toast(f, true);
-  var raro = montoRaro(d);
+  var d = leerForm(), f = faltante(d), extras = S.editId ? [] : leerLineas(d);
+  if (f) return toast((extras.length ? 'Línea 1: ' : '') + f, true);
+  for (var i = 0; i < extras.length; i++) {
+    var x = extras[i];
+    if (!x.metodo) return toast('Línea ' + (i + 2) + ': elige el método de pago.', true);
+    f = faltante(x); if (f) return toast('Línea ' + (i + 2) + ': ' + f, true);
+  }
+  var raro = [d].concat(extras).map(montoRaro).filter(Boolean)[0];
   (raro ? confirmar('<p>' + esc(raro) + '</p>', 'Sí, está bien') : Promise.resolve(true)).then(function (si) {
     if (!si) return;
     if (S.editId) return guardarEdicion(d);
-    return preguntarParecido(d).then(function (d2) { if (d2) return enviar(d2, false); });
+    return preguntarParecido(d).then(function (d2) {
+      if (!d2) return;
+      extras.forEach(function (x) { x.paciente = d2.paciente; x.cedula = d2.cedula; x.sobrenombre = d2.sobrenombre; });
+      return enviar(d2, false, extras);
+    });
   }).catch(falla);
 }
-function enviar(d, confirmado) {
+function enviar(d, confirmado, extras) {
+  extras = extras || [];
+  var todas = [d].concat(extras), total = todas.reduce(function (a, x) { return a + x.monto; }, 0);
+  var txtTotal = extras.length ? ' (' + todas.length + ' líneas, total ' + dinero(total, d.moneda) + ')' : '';
   // ¿ya está en la lista de hoy un registro igual? (Google lo vuelve a revisar al recibirlo)
   if (!confirmado && S.lista.fecha === d.fecha) {
     var np = norm(d.paciente), dup = S.lista.regs.concat(regsDeCola(d.fecha)).some(function (r) { return r.estado === 'Activo' && r.tipo === d.tipo && r.monto === d.monto && norm(r.paciente) === np; });
     if (dup) return confirmar('<p>Ya hay un registro de <b>' + esc(d.paciente) + '</b> por ' + dinero(d.monto, d.moneda) + ' con fecha ' + fechaCorta(d.fecha) + '.</p><p>¿Guardar otro igual?</p>', 'Sí, guardar otro')
-      .then(function (si) { if (si) return enviar(d, true); });
+      .then(function (si) { if (si) return enviar(d, true, extras); });
   }
   d.confirmarDuplicado = !!confirmado;
+  extras.forEach(function (x) { x.confirmarDuplicado = true; });   // líneas del mismo pago: no son repetidos
   if (d.fecha !== S.hoy) {   // fechas pasadas o futuras: se espera la respuesta de Google (el mes puede estar cerrado)
     return llamar('guardarRegistro', d).then(function (r) {
       if (r.duplicado) return confirmar('<p>Ya hay un registro de <b>' + esc(d.paciente) + '</b> por ' + dinero(d.monto, d.moneda) + ' con fecha ' + fechaCorta(d.fecha) + '.</p><p>¿Guardar otro igual?</p>', 'Sí, guardar otro')
-        .then(function (si) { if (si) return enviar(d, true); });
+        .then(function (si) { if (si) return enviar(d, true, extras); });
       ponerPaciente(r.paciente);
-      toast('Guardado: ' + (d.tipo === 'E' ? '−' : '+') + dinero(d.monto, d.moneda) + ' · ' + d.paciente + ' (' + fechaCorta(d.fecha) + ')');
-      limpiarForm(); window.scrollTo(0, 0);
+      var cadena = Promise.resolve();
+      extras.forEach(function (x) { cadena = cadena.then(function () { return llamar('guardarRegistro', x); }); });
+      return cadena.then(function () {
+        toast('Guardado: ' + (d.tipo === 'E' ? '−' : '+') + dinero(extras.length ? total : d.monto, d.moneda) + ' · ' + d.paciente + ' (' + fechaCorta(d.fecha) + ')' + txtTotal);
+        limpiarForm(); window.scrollTo(0, 0);
+      });
     });
   }
-  encolar('guardarRegistro', d, (d.tipo === 'E' ? 'Egreso ' : 'Ingreso ') + dinero(d.monto, d.moneda) + ' · ' + d.paciente, { reg: regLocal(d) });
+  todas.forEach(function (x) { encolar('guardarRegistro', x, (x.tipo === 'E' ? 'Egreso ' : 'Ingreso ') + dinero(x.monto, x.moneda) + ' · ' + x.paciente + ' · ' + x.concepto, { reg: regLocal(x) }); });
   if (d.tipo === 'I') {
     var pl = S.pacs.filter(function (p) { return norm(p.nombre) === norm(d.paciente); })[0];
     if (!pl) S.pacs.push({ id: 'nuevo-' + idNuevo(), nombre: d.paciente, cedula: d.cedula || '', sobrenombre: d.sobrenombre || '', visitas: 0 });
     else if (d.sobrenombre && (!pl.sobrenombre || S.u.rol === 'admin')) pl.sobrenombre = d.sobrenombre;
   }
-  toast('Guardado: ' + (d.tipo === 'E' ? '−' : '+') + dinero(d.monto, d.moneda) + ' · ' + d.paciente + (SIN_RED ? ' (se enviará al volver la señal)' : ''));
+  toast('Guardado: ' + (d.tipo === 'E' ? '−' : '+') + dinero(extras.length ? total : d.monto, d.moneda) + ' · ' + d.paciente + txtTotal + (SIN_RED ? ' (se enviará al volver la señal)' : ''));
   limpiarForm(); window.scrollTo(0, 0);
   return Promise.resolve();
 }
@@ -718,6 +801,7 @@ function editar(id) {
   $('f_notas').value = String(r.notas || '').replace(/\s*\[(Editado|Revisar: varias ediciones)\]/g, '').trim();
   S.editOrig = leerForm(); S.pacSel = { id: '' };
   $('editBanner').hidden = false; $('btnGuardar').textContent = 'Guardar corrección';
+  $('lineas').innerHTML = ''; $('lineasTot').hidden = true; $('btnLinea').hidden = true;
   pintarEquiv(); ir('registrar');
 }
 function mostrarValor(k, v) { return k === 'tipo' ? (v === 'E' ? 'Egreso' : 'Ingreso') : k === 'monto' ? miles(v) : k === 'fecha' ? fechaCorta(v) : (v || '(vacío)'); }
@@ -742,7 +826,11 @@ function anular(id) {
   pedir('<h2>Anular registro</h2><p>' + esc(r.paciente) + ' · ' + esc(r.concepto) + ' · ' + dinero(r.monto, r.moneda) + '</p><p class="nota">No se borra: queda marcado como anulado y deja de sumar.</p>', 'Motivo de la anulación', 'Anular')
     .then(function (motivo) {
       if (!motivo) return;
-      return llamar('anularRegistro', { id: id, motivo: motivo }).then(function () { toast('Registro anulado.'); refrescar(); });
+      return llamar('anularRegistro', { id: id, motivo: motivo }).then(function (r) {
+        toast('Registro anulado.'); refrescar();
+        if (r && r.devolver) return confirmar('<p>Esta venta rebajó <b>' + r.devolver.cantidad + ' × ' + esc(r.devolver.producto) + '</b> del inventario.</p><p>¿Devolver ' + (r.devolver.cantidad === 1 ? 'la unidad' : 'las ' + r.devolver.cantidad + ' unidades') + ' al inventario?</p>', 'Sí, devolver')
+          .then(function (si) { if (si) return llamar('productoDevolver', { registro: id }).then(function (x) { ponerProd(x.producto); toast('Devuelto al inventario: ' + x.cantidad + ' × ' + x.producto.nombre + (x.producto.inventario === '' ? '' : ' · quedan ' + x.producto.inventario)); pintarAlertaInv(); }); });
+      });
     }).catch(falla);
 }
 function restaurar(id) {
@@ -807,6 +895,10 @@ function sugerir(inp, caja, alElegir, porCedula, avisoNuevo, alEscribir) {
   inp.addEventListener('input', function () {
     if (alEscribir) alEscribir();
     var l = buscarPac(inp.value, porCedula);
+    if (!porCedula && /\d{3}/.test(inp.value)) {   // con números: también busca por cédula o pasaporte
+      var ids = {}, pc = buscarPac(inp.value, true);
+      l = pc.concat(l).filter(function (p) { if (ids[p.id]) return false; ids[p.id] = 1; return true; }).slice(0, 8);
+    }
     var h = l.map(function (p) { return '<button type="button" class="sg" data-pid="' + esc(p.id) + '">' + nombrePac(p) + '<small>' + esc(detallePac(p)) + '</small></button>'; }).join('');
     if (!l.length && avisoNuevo && norm(inp.value).length >= 3) h = '<div class="sgn">Paciente nuevo: se guardará al registrar el pago.</div>';
     caja.innerHTML = h; caja.hidden = !h;
@@ -835,7 +927,8 @@ function pintarRecuadro() {
   if (!h.length) html += 'Este paciente aún no tiene pagos registrados.';
   else {
     var ult = con ? h.filter(function (r) { return norm(r.concepto) === norm(con); })[0] : null;
-    if (ult) html += '<b>La última vez pagó ' + dinero(ult.monto, ult.moneda) + ' por ' + esc(ult.concepto) + '</b> (' + fechaCorta(ult.fecha) + ').<br>';
+    if (ult) html += '<b>La última vez pagó ' + dinero(ult.monto, ult.moneda) + ' por ' + esc(ult.concepto) + '</b> (' + fechaCorta(ult.fecha) + '). ' +
+      '<button class="mini" data-acc="usarMonto" data-m="' + ult.monto + '" data-mon="' + esc(ult.moneda) + '">Usar ' + esc(dinero(ult.monto, ult.moneda)) + '</button><br>';
     else if (con) html += 'Nunca ha pagado por ' + esc(con) + '.<br>';
     html += '<b>Últimos pagos</b><table>' + h.slice(0, 3).map(function (r) {
       return '<tr><td>' + fechaCorta(r.fecha) + '</td><td>' + esc(r.concepto) + '</td><td class="n">' + dinero(r.monto, r.moneda) + '</td></tr>';
@@ -910,17 +1003,58 @@ function cargarLista(fecha) {
   return llamar('listar', { desde: f }, misma && S.lista.regs.length > 0).then(function (d) {
     if (S.lista.fecha !== f) return;
     S.lista.regs = d.registros; indexar(d.registros); guardarListaHoy(); if (S.vista === 'hoy') pintarHoy();
+    cargarCierreDia(f);
   }).catch(function (e) { if (!e.red || !S.lista.regs.length) falla(e); });
+}
+/** Selector de arriba en Movimientos. */
+function segMov() {
+  var a = S.vista === 'hoy' ? 'dia' : S.busca.modo;
+  return '<div class="seg segmov" role="tablist"><button role="tab" data-acc="movModo" data-v="dia" class="' + (a === 'dia' ? 'on' : '') + '">Por día</button>' +
+    '<button role="tab" data-acc="movModo" data-v="paciente" class="' + (a === 'paciente' ? 'on' : '') + '">Por paciente</button>' +
+    '<button role="tab" data-acc="movModo" data-v="fechas" class="' + (a === 'fechas' ? 'on' : '') + '">Por fechas</button></div>';
 }
 function pintarHoy() {
   var f = S.lista.fecha, todos = S.lista.regs.concat(regsDeCola(f)), l = filtrar(todos);
-  $('v-hoy').innerHTML = '<div class="card"><h2>' + (f === S.hoy ? 'Movimientos de hoy' : 'Movimientos del ' + fechaCorta(f)) + '</h2>' +
+  $('v-hoy').innerHTML = segMov() + (S.u.rol === 'admin' ? '<div id="cierreDia"></div>' : '') + '<div class="card"><h2>' + (f === S.hoy ? 'Movimientos de hoy' : 'Movimientos del ' + fechaCorta(f)) + '</h2>' +
     '<div class="fila"><button class="sec fijo" data-acc="dia" data-n="-1" aria-label="Día anterior">‹</button><input id="h_fecha" type="date" value="' + f + '" aria-label="Fecha">' +
     '<button class="sec fijo" data-acc="dia" data-n="1" aria-label="Día siguiente">›</button></div>' +
     '<div class="chips"><button data-acc="diaFijo" data-v="' + sumarDias(S.hoy, -1) + '">Ayer</button><button data-acc="diaFijo" data-v="' + S.hoy + '" class="' + (f === S.hoy ? 'on' : '') + '">Hoy</button></div>' +
     totalesHTML(todos) + chipsFiltro() + '</div>' +
     '<div class="card">' + (l.length ? l.map(function (r) { return filaReg(r, false); }).join('') : '<p class="nota">No hay movimientos registrados en esta fecha.</p>') + '</div>';
   $('h_fecha').addEventListener('change', function () { if (this.value) cargarLista(this.value); });
+  pintarCierreDia();
+}
+/* ---------- cierre del día (solo admin) ---------- */
+function cargarCierreDia(f) {
+  if (!S.u || S.u.rol !== 'admin') return;
+  llamar('cierreDia', { fecha: f }, true).then(function (d) { S.cierre = d; if (S.vista === 'hoy' && S.lista.fecha === d.fecha) pintarCierreDia(); }).catch(function () {});
+}
+function pintarCierreDia() {
+  var c = $('cierreDia'); if (!c) return;
+  var d = S.cierre;
+  if (!d || d.fecha !== S.lista.fecha) { c.innerHTML = '<div class="card cierre"><h2>Cierre del día</h2><p class="nota">Cargando…</p></div>'; return; }
+  var t = d.total, pend = COLA.filter(function (x) { return x.extra && x.extra.reg && x.extra.reg.fecha === d.fecha; }).length;
+  var fila = function (x, ing) { return '<tr><td>' + esc(x.metodo) + ' <small class="nota">(' + x.n + ')</small></td><td class="n">' + dinero(x.colones, 'Colones') + (x.dolares ? '<br><small class="nota">incluye $' + miles(x.dolares) + '</small>' : '') + '</td>' + (ing ? '<td class="n">' + dinero(x.neto, 'Colones') + '</td>' : '') + '</tr>'; };
+  var h = '<div class="card cierre"><h2>Cierre del día</h2>' +
+    '<div class="kpis"><div><small>Ingresos</small><b>₡' + miles(Math.round(t.bruto)) + '</b><small>neto ₡' + miles(Math.round(t.neto)) + '</small></div>' +
+    '<div><small>Egresos</small><b>₡' + miles(Math.round(t.egresos)) + '</b><small>' + t.nEgr + (t.nEgr === 1 ? ' movimiento' : ' movimientos') + '</small></div>' +
+    '<div><small>Queda</small><b>₡' + miles(Math.round(t.neto - t.egresos)) + '</b><small>neto − egresos</small></div></div>';
+  h += d.ingresos.length ? '<h3>Ingresos por método</h3><div class="scroll"><table><tr><th>Método</th><th class="n">Cobrado</th><th class="n">Neto</th></tr>' + d.ingresos.map(function (x) { return fila(x, true); }).join('') + '</table></div>' +
+      (t.banco ? '<p class="nota">Comisión de tarjetas: ' + dinero(t.banco, 'Colones') + '.</p>' : '') : '<p class="nota">Sin ingresos este día.</p>';
+  if (d.egresos.length) h += '<h3>Egresos por método</h3><div class="scroll"><table><tr><th>Método</th><th class="n">Monto</th></tr>' + d.egresos.map(function (x) { return fila(x, false); }).join('') + '</table></div>';
+  h += '<h3>Efectivo</h3>';
+  if (d.caja) h += '<p>Debería haber en caja ahora: <b>' + dinero(d.caja.esperado.c, 'Colones') + '</b>' + (d.caja.esperado.d ? ' y <b>$' + miles(d.caja.esperado.d) + '</b>' : '') + '.</p>';
+  var cier = d.conteos.filter(function (x) { return x.tipo === 'Cierre'; });
+  h += cier.length ? cier.map(function (x) {
+      var cuadra = !x.difC && !x.difD;
+      return '<p>' + esc(hora(x.ts)) + ' · conteo de ' + esc(quien(x.por)) + ': ' + dinero(x.c, 'Colones') + (x.d ? ' y $' + miles(x.d) : '') + ' — ' +
+        (cuadra ? '<b class="verde">cuadró</b>' : '<b class="rojo">' + (x.difC > 0 || x.difD > 0 ? 'sobró ' : 'faltó ') + (x.difC ? dinero(Math.abs(x.difC), 'Colones') : '') + (x.difD ? ' $' + miles(Math.abs(x.difD)) : '') + '</b>') + '</p>';
+    }).join('') : '<p class="nota">No se hizo cierre de caja este día.</p>';
+  d.conteos.filter(function (x) { return x.tipo === 'Retiro'; }).forEach(function (x) { h += '<p class="nota">Depósito ' + dinero(x.c, 'Colones') + (x.d ? ' y $' + miles(x.d) : '') + (x.cuenta ? ' a ' + esc(x.cuenta) : '') + '.</p>'; });
+  if (d.productos.length) h += '<h3>Productos vendidos</h3><p>' + d.productos.map(function (x) { return esc(x.nombre) + ' × ' + x.unidades + (x.consignacion ? ' <small class="nota">(consignación)</small>' : ''); }).join('<br>') + '</p>';
+  if (t.sinTC) h += '<p class="nota">' + t.sinTC + ' movimiento(s) en dólares sin tipo de cambio no se sumaron.</p>';
+  if (pend) h += '<p class="aviso">' + pend + ' movimiento(s) de este teléfono aún se están enviando; el cierre se actualiza al llegar.</p>';
+  c.innerHTML = h + '</div>';
 }
 function exportarCSV(regs, nombre) {
   var cab = ['Marca temporal', 'Fecha', 'Ingreso o egreso', 'Moneda', 'Monto por cancelar', 'Método de pago', 'Paciente (Nombre y apellido)', 'Concepto de venta', 'Personal responsable', 'Solo si aplica, monto que queda debiendo:'];
@@ -936,8 +1070,7 @@ function exportarCSV(regs, nombre) {
 /* ---------- buscar ---------- */
 function pintarBuscar() {
   var m = S.busca.modo;
-  $('v-buscar').innerHTML = '<div class="card"><h2>Buscar pagos</h2><div class="seg"><button data-acc="modoBusca" data-v="paciente" class="' + (m === 'paciente' ? 'on' : '') + '">Por paciente</button>' +
-    '<button data-acc="modoBusca" data-v="fechas" class="' + (m === 'fechas' ? 'on' : '') + '">Por fechas</button></div>' +
+  $('v-buscar').innerHTML = segMov() + '<div class="card"><h2>' + (m === 'paciente' ? 'Pagos de un paciente' : 'Movimientos entre fechas') + '</h2>' +
     (m === 'paciente'
       ? '<label for="b_q">Nombre o cédula del paciente</label><div class="sugw"><input id="b_q" type="text" autocomplete="off" placeholder="Ej. Roberto H"><div id="b_sug" class="sug" hidden></div></div>' +
         '<button class="sec" data-acc="buscarTexto" style="margin-top:8px">Buscar este nombre exacto</button>'
@@ -1093,6 +1226,13 @@ function pintarStats() {
       '<tr><td><b>Ingreso por semana</b></td>' + t.semanas.map(function (v) { return '<td class="n"><b>' + miles(v) + '</b></td>'; }).join('') +
       '<td class="n"><b>' + miles(t.bruto) + '</b></td><td class="n"><b>' + miles(t.cobrado) + '</b></td><td class="n"><b>' + t.ventas + '</b></td></tr></table></div></div>';
     h += tablaPct('Ventas por método de pago', 'Método', d.metodos, t.bruto) + tablaPct('Ventas por personal responsable', 'Personal', d.personal, t.bruto);
+    if (d.productos && d.productos.length) {
+      var tp = d.productos.reduce(function (a, x) { a.v += x.ventas; a.c += x.costo; a.g += x.ganancia; return a; }, { v: 0, c: 0, g: 0 });
+      h += '<div class="card"><h2>Productos: ganancia del mes</h2><div class="scroll"><table><tr><th>Producto</th><th class="n">Unid.</th><th class="n">Ventas</th><th class="n">Costo</th><th class="n">Ganancia</th></tr>' +
+        d.productos.map(function (x) { return '<tr><td>' + esc(x.nombre) + (x.sinCosto ? ' <small class="nota">(' + x.sinCosto + ' sin costo)</small>' : '') + '</td><td class="n">' + x.unidades + '</td><td class="n">₡' + miles(x.ventas) + '</td><td class="n">₡' + miles(x.costo) + '</td><td class="n"><b>₡' + miles(x.ganancia) + '</b></td></tr>'; }).join('') +
+        '<tr><th>Total</th><th></th><th class="n">₡' + miles(tp.v) + '</th><th class="n">₡' + miles(tp.c) + '</th><th class="n">₡' + miles(tp.g) + '</th></tr></table></div>' +
+        '<p class="nota">Ventas hechas con «Vendido». No incluye consignación. «Sin costo»: unidades vendidas antes de ponerle costo al producto.</p></div>';
+    }
   }
   if (d.egresos.length) h += '<div class="card"><h2>Egresos por categoría</h2><table><tr><th>Categoría</th><th class="n">Registros</th><th class="n">Total</th></tr>' +
     d.egresos.map(function (x) { return '<tr><td>' + esc(x.nombre) + (x.salario ? ' <span class="et">Personal</span>' : '') + '</td><td class="n">' + x.n + '</td><td class="n">₡' + miles(x.monto) + '</td></tr>'; }).join('') +
@@ -1529,7 +1669,7 @@ function pacGuardar(id) {
 function pacFusionar(id) {
   var p = S.pacs.filter(function (x) { return x.id === id; })[0]; if (!p) return;
   modal('<h2>Fusionar paciente</h2><p>«' + esc(p.nombre) + '» se unirá con otro paciente que es la misma persona. Sus pagos pasan al paciente que elijas y este desaparece de la lista.</p>' +
-    '<label for="fu_q">Buscar el paciente que se conserva</label><div class="sugw"><input id="fu_q" type="text" autocomplete="off"><div id="fu_s" class="sug" hidden></div></div><div style="height:220px"></div>' +
+    '<label for="fu_q">Buscar el paciente que se conserva (nombre, sobrenombre o cédula)</label><div class="sugw"><input id="fu_q" type="text" autocomplete="off"><div id="fu_s" class="sug" hidden></div></div><div style="height:220px"></div>' +
     '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button></div>');
   sugerir($('fu_q'), $('fu_s'), function (otro) {
     if (otro.id === p.id) return toast('Elige un paciente distinto.', true);
@@ -1704,7 +1844,7 @@ function precioColones(p) {
 }
 function invTxt(p) { return p.inventario === '' ? 'Sin control de inventario' : p.inventario <= 0 ? (p.inventario < 0 ? 'Inventario en ' + p.inventario + ' (revisar)' : 'Agotado') : p.inventario + (p.inventario === 1 ? ' unidad' : ' unidades'); }
 function invEt(p) { return p.inventario === '' ? '' : p.inventario <= 0 ? '<span class="et rojo">' + esc(invTxt(p)) + '</span> ' : '<span class="et">' + esc(invTxt(p)) + '</span> '; }
-function ponerProd(n) { var i = -1; S.prods.forEach(function (x, k) { if (x.id === n.id) i = k; }); if (i >= 0) S.prods[i] = n; else S.prods.push(n); }
+function ponerProd(n) { var i = -1; S.prods.forEach(function (x, k) { if (x.id === n.id) i = k; }); if (i >= 0) S.prods[i] = n; else S.prods.push(n); pintarAlertaInv(); }
 function cargarProductos() {
   pintarProductos();
   llamar('productos', {}, true).then(function (l) {
@@ -1717,8 +1857,9 @@ function pintarProductos() {
   var adm = S.u.rol === 'admin';
   $('v-productos').innerHTML =
     '<div class="card"><h2>Productos, precios e inventario</h2>' +
-    '<button class="pri grande" style="margin-top:4px" data-acc="escanear">Escanear código de barras</button></div>' +
-    '<div id="p_res"></div>' +
+    '<button class="pri grande" style="margin-top:4px" data-acc="escanear">Escanear código de barras</button>' +
+    '<button class="sec" style="margin-top:8px;width:100%" data-acc="entrada">Entrada de mercadería</button></div>' +
+    '<div id="p_bajo"></div><div id="p_res"></div>' +
     '<div class="card" id="p_form"' + (adm || (S.prod.edit && S.prod.edit.id) ? '' : ' hidden') + '></div>' +
     '<div class="card"><h2>Productos añadidos</h2>' +
     '<label for="p_q">Buscar por nombre o código</label><input id="p_q" type="search" autocomplete="off" value="' + esc(S.prod.q) + '" placeholder="Ej. protector solar">' +
@@ -1729,6 +1870,7 @@ function pintarProductos() {
   pintarListaProd();
 }
 function pintarListaProd() {
+  pintarAlertaInv();
   var c = $('p_lista'); if (!c) return;
   var q = norm(S.prod.q), qc = codigoClave(S.prod.q);
   var l = S.prods.filter(function (p) { return !q || norm(p.nombre).indexOf(q) >= 0 || (qc && p.clave.indexOf(qc) >= 0); })
@@ -1751,15 +1893,17 @@ function pintarResProd(sinMover) {
     if (p.consignacion && !sinMover && !v) { try { if (navigator.vibrate) navigator.vibrate([90, 60, 90]); } catch (e) {} }
     c.innerHTML = '<div class="prodres" id="p_card"><small class="nota">' + (r.cod ? 'Código ' + esc(r.cod) : p.codigo ? 'Código ' + esc(p.codigo) : '') + '</small>' +
       '<h2>' + esc(p.nombre) + '</h2><div class="precio">' + precioTxt(p) + '</div>' + (eq ? '<div class="nota">' + esc(eq) + '</div>' : '') +
-      '<div class="invl' + (p.inventario !== '' && p.inventario <= 0 ? ' agot' : '') + '">Inventario: <b>' + esc(invTxt(p)) + '</b></div>' +
+      '<div class="invl' + (p.inventario !== '' && p.inventario <= 0 ? ' agot' : '') + '">Inventario: <b>' + esc(invTxt(p)) + '</b>' +
+        (p.costo !== '' && p.costo !== undefined ? ' · Costo: <b>₡' + miles(p.costo) + '</b>' + (p.moneda === 'Colones' && !p.consignacion ? ' · Ganancia: <b>₡' + miles(Math.round((p.precio - p.costo) * 100) / 100) + '</b>' : '') : '') + '</div>' +
       (p.consignacion ? '<div class="consig" role="alert"><b>⚠ Producto de consignación</b>El cliente le paga directo al proveedor' + (p.proveedor ? ' (<i>' + esc(p.proveedor) + '</i>)' : '') +
         '. No entra en las ganancias de Depiarte: no se registra como venta.</div>' : '') +
       (v ? '<div class="info" role="status"><b>Vendido: ' + v.cantidad + (v.cantidad === 1 ? ' unidad' : ' unidades') + '.</b> ' +
         (v.reg ? 'Ingreso registrado: ' + dinero(v.reg.monto, v.reg.moneda) + ' · ' + esc(v.reg.paciente) + ' · ' + esc(v.reg.metodo) + ' · ' + esc(v.reg.personal) + '. ' : (v.pac ? 'A ' + esc(v.pac) + '. ' : '')) +
         (p.inventario === '' ? 'Este producto no lleva inventario.' : 'Quedan ' + p.inventario + '.') +
-        (v.reg ? '<div class="btns" style="margin-top:8px"><button class="sec" data-acc="ir" data-v="hoy">Ver en Hoy</button></div>' : '') + '</div>' : '') +
+        (v.reg ? '<div class="btns" style="margin-top:8px"><button class="sec" data-acc="ir" data-v="hoy">Ver en Movimientos</button></div>' : '') + '</div>' : '') +
       '<div class="btns"><button class="pri" data-acc="prodVendido" data-id="' + esc(p.id) + '">' + (v ? 'Vender otro' : 'Vendido') + '</button>' +
       '<button class="sec" data-acc="prodEditar" data-id="' + esc(p.id) + '">Editar</button>' +
+      '<button class="sec" data-acc="entrada" data-id="' + esc(p.id) + '">Entrada</button>' +
       '<button class="sec" data-acc="escanear">Escanear otro</button></div>' +
       '<details id="p_movs"><summary class="nota">Movimientos de inventario</summary><div id="p_movsL" class="nota">Cargando…</div></details></div>';
     $('p_movs').addEventListener('toggle', function () { if (this.open) cargarMovs(p.id); });
@@ -1787,6 +1931,64 @@ function buscarCodigo(cod) {
   S.prods.forEach(function (x) { if (!p && x.clave && x.clave === k) p = x; });
   S.prod.res = { cod: cod, p: p };
   if (S.vista !== 'productos') ir('productos'); else pintarResProd();
+}
+/* ---------- inventario bajo (1 unidad o menos) ---------- */
+function prodsBajos() { return S.prods.filter(function (p) { return p.inventario !== '' && p.inventario <= 1; }).sort(function (a, b) { return a.inventario - b.inventario || a.nombre.localeCompare(b.nombre, 'es'); }); }
+function pintarAlertaInv() {
+  var l = prodsBajos(), b = document.querySelector('nav [data-v=productos]');
+  if (b) b.innerHTML = 'Productos' + (l.length ? ' <span class="badge" aria-label="' + l.length + ' con inventario bajo">' + l.length + '</span>' : '');
+  var c = $('p_bajo'); if (!c) return;
+  c.innerHTML = l.length ? '<div class="card bajo"><h2>Inventario bajo (' + l.length + ')</h2>' + l.map(function (p) {
+    return '<div class="reg prod" data-acc="prodVer" data-id="' + esc(p.id) + '"><div class="m"><b>' + esc(p.nombre) + '</b><small>' + (p.proveedor ? esc(p.proveedor) : p.codigo ? 'Código ' + esc(p.codigo) : '') + '</small></div>' +
+      '<div class="v"><b class="' + (p.inventario <= 0 ? 'rojo' : '') + '">' + esc(invTxt(p)) + '</b><small><button class="mini" data-acc="entrada" data-id="' + esc(p.id) + '">Entrada</button></small></div></div>';
+  }).join('') + '</div>' : '';
+}
+/* ---------- entrada de mercadería ---------- */
+function entradaForm(id) {
+  var p = id ? prodPorId(id) : null;
+  S.prod.ent = p;
+  modal('<h2>Entrada de mercadería</h2>' +
+    (p ? '<p><b>' + esc(p.nombre) + '</b><br><span class="nota">Inventario: ' + esc(invTxt(p)) + (p.costo !== '' && p.costo !== undefined ? ' · costo actual ₡' + miles(p.costo) : '') + '</span></p>'
+       : '<label for="en_q">Producto (nombre o código)</label><div class="fila"><input id="en_q" type="text" autocomplete="off"><button class="sec fijo" data-acc="entradaEsc">Escanear</button></div><div id="en_sug"></div>') +
+    '<div class="dos"><div><label for="en_n">Unidades que entraron</label><input id="en_n" type="text" inputmode="numeric" autocomplete="off"></div>' +
+    '<div><label for="en_c">Costo por unidad (₡)</label><input id="en_c" type="text" inputmode="decimal" autocomplete="off" value="' + (p && p.costo !== '' && p.costo !== undefined ? esc(miles(p.costo)) : '') + '"></div></div>' +
+    '<label for="en_prov">Proveedor (opcional)</label><input id="en_prov" type="text" autocomplete="off" value="' + esc(p && p.proveedor || '') + '">' +
+    '<label class="casilla"><input id="en_eg" type="checkbox" checked> Registrar la compra como egreso</label>' +
+    '<div id="en_egW"><label for="en_met">Método de pago de la compra</label><select id="en_met">' + opciones(S.cat.metodos, 'Elegir…') + '</select></div>' +
+    '<div class="info" id="en_tot" hidden></div>' +
+    '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="entradaOk">Guardar entrada</button></div>');
+  var tot = function () {
+    var n = Math.round(parseNum($('en_n').value) || 0), c = parseNum($('en_c').value) || 0;
+    $('en_tot').hidden = !(n && c); $('en_tot').innerHTML = 'Total de la compra: <b>₡' + miles(Math.round(n * c * 100) / 100) + '</b>' + ($('en_eg').checked ? ' (se registra como egreso «Compra de productos»)' : '');
+  };
+  $('en_n').addEventListener('input', tot); $('en_c').addEventListener('input', tot);
+  $('en_eg').addEventListener('change', function () { $('en_egW').hidden = !this.checked; tot(); });
+  if (!p) {
+    var q = $('en_q');
+    q.addEventListener('input', function () {
+      var t = norm(q.value), k = codigoClave(q.value);
+      var l = !t ? [] : S.prods.filter(function (x) { return norm(x.nombre).indexOf(t) >= 0 || (k && x.clave.indexOf(k) >= 0); }).slice(0, 6);
+      $('en_sug').innerHTML = l.map(function (x) { return '<button type="button" class="sg" data-acc="entradaProd" data-id="' + esc(x.id) + '"><b>' + esc(x.nombre) + '</b><small>' + esc(invTxt(x)) + '</small></button>'; }).join('');
+    });
+    q.focus();
+  } else $('en_n').focus();
+}
+function entradaOk() {
+  var p = S.prod.ent; if (!p) return toast('Elija el producto.', true);
+  var n = Math.round(parseNum($('en_n').value)), c = $('en_c').value.trim() === '' ? '' : parseNum($('en_c').value), eg = $('en_eg').checked;
+  if (!(n >= 1)) return toast('Escriba cuántas unidades entraron.', true);
+  if (eg && !(c > 0)) return toast('Para registrar el egreso hace falta el costo por unidad.', true);
+  if (eg && !$('en_met').value) return toast('Elija el método de pago de la compra.', true);
+  llamar('productoEntrada', { id: p.id, cantidad: n, costo: c, egreso: eg, metodo: eg ? $('en_met').value : '', proveedor: $('en_prov').value.trim() }).then(function (r) {
+    cerrar();
+    var pend = 0; COLA.forEach(function (x) { if (x.accion === 'productoVendido' && x.datos.id === r.producto.id && x.estado !== 'error') pend += Number(x.datos.cantidad) || 1; });
+    if (r.producto.inventario !== '') r.producto.inventario -= pend;
+    ponerProd(r.producto);
+    S.prod.res = { cod: '', p: r.producto };
+    toast('Entrada: +' + r.cantidad + ' × ' + r.producto.nombre + ' · quedan ' + r.producto.inventario + (r.registro ? ' · egreso ₡' + miles(r.registro.monto) : ''));
+    if (r.registro) { indexar([r.registro]); if (S.lista.fecha === r.registro.fecha && !S.lista.regs.some(function (x) { return x.id === r.registro.id; })) S.lista.regs.push(r.registro); }
+    if (S.vista !== 'productos') ir('productos'); else { pintarResProd(); pintarListaProd(); }
+  }).catch(falla);
 }
 /** Botón "Vendido": registra la venta (paciente, método, personal) y rebaja el inventario. */
 function prodVendido(id) {
@@ -1844,7 +2046,7 @@ function prodVendidoOk(id, aunque, dupOk) {
   encolar('productoVendido', { id: id, cantidad: v.n, paciente: v.pac, cedula: v.ced, metodo: v.met, personal: v.per, aunqueFalte: !!aunque, confirmarDuplicado: !!dupOk },
     'Vendido ' + v.n + ' × ' + p.nombre + (v.pac ? ' · ' + v.pac : ''), { reg: reg });
   cerrar();
-  if (p.inventario !== '') p.inventario -= v.n;   // se ve rebajado de una vez
+  if (p.inventario !== '') { p.inventario -= v.n; pintarAlertaInv(); }   // se ve rebajado de una vez
   if (!p.consignacion && v.pac && !S.pacs.some(function (x) { return norm(x.nombre) === norm(v.pac); })) S.pacs.push({ id: 'nuevo-' + idNuevo(), nombre: v.pac, cedula: v.ced || '', visitas: 0 });
   S.prod.res = { cod: '', p: p, vendido: { cantidad: v.n, reg: reg, pac: v.pac, met: v.met } };
   toast('Vendido: ' + v.n + ' · ' + p.nombre + (reg ? ' · ' + v.pac : '') + (p.inventario === '' ? '' : ' · quedan ' + p.inventario) + (SIN_RED ? ' (se enviará al volver la señal)' : ''));
@@ -1876,6 +2078,7 @@ function prodForm(p, cod, sinFoco) {
     '<label for="pf_nom">Producto</label><input id="pf_nom" type="text" autocomplete="off" value="' + esc(p.nombre) + '">' +
     '<div class="dos"><div><label for="pf_pre">Precio</label><input id="pf_pre" type="text" inputmode="decimal" autocomplete="off" value="' + (p.precio === '' ? '' : esc(miles(p.precio))) + '"' + ro + '></div>' +
     '<div><label for="pf_mon">Moneda</label><select id="pf_mon"' + ro + '><option' + (p.moneda !== 'Dólares' ? ' selected' : '') + '>Colones</option><option' + (p.moneda === 'Dólares' ? ' selected' : '') + '>Dólares</option></select></div></div>' +
+    '<label for="pf_costo">Costo por unidad en colones (opcional)</label><input id="pf_costo" type="text" inputmode="decimal" autocomplete="off" value="' + (p.costo === '' || p.costo === undefined ? '' : esc(miles(p.costo))) + '"' + ro + '>' +
     '<label for="pf_inv">Inventario (unidades)</label><input id="pf_inv" type="text" inputmode="numeric" autocomplete="off" value="' + (p.inventario === '' ? '' : esc(p.inventario)) + '" placeholder="Vacío = sin control de inventario">' +
     '<label class="casilla"><input id="pf_con" type="checkbox"' + (p.consignacion ? ' checked' : '') + ro + '> Producto de consignación (el pago va directo al proveedor)</label>' +
     '<div id="pf_provW"' + (p.consignacion ? '' : ' hidden') + '><label for="pf_prov">Proveedor</label><input id="pf_prov" type="text" autocomplete="off" value="' + esc(p.proveedor || '') + '"' + ro + '></div>' +
@@ -1887,7 +2090,8 @@ function prodForm(p, cod, sinFoco) {
 function prodGuardar() {
   var p = S.prod.edit, pre = parseNum($('pf_pre').value), invS = $('pf_inv').value.trim(), inv = invS === '' ? '' : parseNum(invS);
   var d = { id: p.id, codigo: $('pf_cod').value.trim(), nombre: $('pf_nom').value.trim(), precio: pre, moneda: $('pf_mon').value,
-    consignacion: $('pf_con').checked, proveedor: $('pf_prov').value.trim(), inventario: inv, inventarioAntes: p.id ? p.inventario : undefined };
+    consignacion: $('pf_con').checked, proveedor: $('pf_prov').value.trim(), inventario: inv, inventarioAntes: p.id ? p.inventario : undefined,
+    costo: $('pf_costo').value.trim() === '' ? '' : parseNum($('pf_costo').value) };
   if (!d.nombre) return toast('Escriba el nombre del producto.', true);
   if (!(pre >= 0)) return toast('Escriba el precio.', true);
   if (inv !== '' && !(inv >= 0 && Math.round(inv) === inv)) return toast('El inventario debe ser un número entero de unidades, o quedar vacío.', true);
@@ -2140,6 +2344,14 @@ var ACC = {
   impPac: function () { $('a_archPac').click(); }, impPacOk: impPacOk, impReg: function () { $('a_archReg').click(); }, impRegOk: impRegOk,
   usuCargar: usuCargar, usuEditar: function (d) { usuEditar(d.id); }, usuGuardar: usuGuardar, usuEliminar: function (d) { usuEliminar(d.id); },
   escanear: escanearPrincipal,
+  lineaMas: agregarLinea,
+  entrada: function (d) { entradaForm(d.id || ''); },
+  entradaProd: function (d) { var id = d.id; cerrar(); entradaForm(id); },
+  entradaEsc: function () { cerrar(); abrirEscaner(function (t) { var k = codigoClave(t), p = null; S.prods.forEach(function (x) { if (!p && x.clave === k) p = x; }); if (p) entradaForm(p.id); else toast('El código ' + t + ' no está registrado.', true); }); },
+  entradaOk: entradaOk,
+  lineaMenos: function (d, b) { b.closest('.linea').remove(); renumerarLineas(); },
+  usarMonto: function (d) { $('f_monto').value = miles(Number(d.m)); if (d.mon && d.mon !== S.form.moneda) { S.form.moneda = d.mon; pintarTipo(); } pintarEquiv(); totalLineas(); toast('Monto puesto: ' + dinero(Number(d.m), d.mon || S.form.moneda)); },
+  movModo: function (d) { if (d.v === 'dia') ir('hoy'); else { S.busca.modo = d.v; if (S.vista === 'buscar') pintarBuscar(); else ir('buscar'); } },
   verCola: verCola,
   recargar: function () { if (COLA.some(function (x) { return x.estado === 'enviando'; })) return toast('Espere un momento: se está enviando una venta.', true); location.reload(); },
   colaEnviar: function () { cerrar(); COLA.forEach(function (x) { if (x.estado === 'error') x.estado = 'pendiente'; }); guardarCola(); enviarCola(); },
@@ -2200,6 +2412,8 @@ sugerir($('f_paciente'), $('sugPac'), elegirPacForm, false, true, function () { 
 sugerir($('f_cedula'), $('sugCed'), elegirPacForm, true, false);
 $('f_paciente').addEventListener('input', function () { if (S.form.tipo === 'E') $('sugPac').hidden = true; });
 ['f_monto', 'f_fecha'].forEach(function (i) { $(i).addEventListener('input', pintarEquiv); });
+$('f_monto').addEventListener('input', totalLineas);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('modal').hidden && $('escaner').hidden) cerrar(null); });
 $('f_metodo').addEventListener('change', function () { $('f_metodoOtro').hidden = this.value !== 'Otro'; });
 $('f_concepto').addEventListener('change', function () { $('f_conceptoOtro').hidden = this.value !== 'Otro'; pintarRecuadro(); });
 $('f_conceptoOtro').addEventListener('input', pintarRecuadro);
