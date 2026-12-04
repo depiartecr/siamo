@@ -184,6 +184,8 @@ nav button{font-size:clamp(12px,3.3vw,16px)}
         <div id="cajaCedula">
           <label for="f_cedula">Cédula o pasaporte (opcional)</label>
           <div class="sugw"><input id="f_cedula" type="text" autocomplete="off"><div id="sugCed" class="sug" hidden></div></div>
+          <label for="f_sobre">Sobrenombre (opcional)</label>
+          <input id="f_sobre" type="text" autocomplete="off" autocapitalize="words" placeholder="Ej. Willy">
         </div>
         <div id="recuadro"></div>
         <label for="f_concepto" id="lblConcepto">Concepto de venta</label>
@@ -609,7 +611,7 @@ function limpiarForm() {
   S.editId = null; S.editOrig = null; S.pacSel = null; S.hist = null; S.form = { tipo: 'I', moneda: 'Colones' };
   $('editBanner').hidden = true; $('btnGuardar').textContent = 'Guardar';
   $('f_fecha').value = S.hoy;
-  ['f_monto', 'f_paciente', 'f_cedula', 'f_notas', 'f_metodoOtro', 'f_conceptoOtro'].forEach(function (i) { $(i).value = ''; });
+  ['f_monto', 'f_paciente', 'f_cedula', 'f_sobre', 'f_notas', 'f_metodoOtro', 'f_conceptoOtro'].forEach(function (i) { $(i).value = ''; });
   $('f_metodo').value = ''; $('f_metodoOtro').hidden = true; $('recuadro').innerHTML = '';
   $('f_concepto').value = ''; $('f_personal').value = '';
   pintarTipo();
@@ -619,6 +621,7 @@ function leerForm() {
   var con = $('f_concepto').value === 'Otro' ? $('f_conceptoOtro').value.trim() : $('f_concepto').value;
   return { fecha: $('f_fecha').value, tipo: S.form.tipo, moneda: S.form.moneda, monto: parseNum($('f_monto').value), metodo: met,
     paciente: $('f_paciente').value.replace(/\s+/g, ' ').trim(), cedula: S.form.tipo === 'E' ? '' : $('f_cedula').value.trim(),
+    sobrenombre: S.form.tipo === 'E' ? '' : $('f_sobre').value.replace(/\s+/g, ' ').trim(),
     concepto: con, personal: $('f_personal').value, notas: $('f_notas').value.trim() };
 }
 function faltante(d) {
@@ -637,6 +640,9 @@ function montoRaro(d) {
 }
 function parecidos(nombre) {
   var n = norm(nombre);
+  // escribió el sobrenombre en vez del nombre: «Willy» → ¿es Guillermo Pérez Mora?
+  var porSobre = S.pacs.filter(function (p) { return p.sobrenombre && norm(p.sobrenombre).split(/\s*,\s*/).indexOf(n) >= 0; });
+  if (porSobre.length) return porSobre.slice(0, 3);
   if (n.length < 5) return [];
   var orden = n.split(' ').sort().join(' ');
   return S.pacs.filter(function (p) {
@@ -651,7 +657,7 @@ function preguntarParecido(d) {
   if (!l.length) return Promise.resolve(d);
   return new Promise(function (res) {
     modal('<h2>¿Es un paciente que ya existe?</h2><p class="nota">Escribiste «' + esc(d.paciente) + '» y hay nombres muy parecidos.</p>' +
-      l.map(function (p) { return '<button class="sg" data-acc="mPac" data-pid="' + esc(p.id) + '"><b>Es ' + esc(p.nombre) + '</b><small>' + esc(detallePac(p)) + '</small></button>'; }).join('') +
+      l.map(function (p) { return '<button class="sg" data-acc="mPac" data-pid="' + esc(p.id) + '"><b>Es ' + esc(p.nombre) + (p.sobrenombre ? ' («' + esc(p.sobrenombre) + '»)' : '') + '</b><small>' + esc(detallePac(p)) + '</small></button>'; }).join('') +
       '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="mSi">Es un paciente nuevo</button></div>');
     S._res = function (v) {
       if (v === null) return res(null);
@@ -688,7 +694,11 @@ function enviar(d, confirmado) {
     });
   }
   encolar('guardarRegistro', d, (d.tipo === 'E' ? 'Egreso ' : 'Ingreso ') + dinero(d.monto, d.moneda) + ' · ' + d.paciente, { reg: regLocal(d) });
-  if (d.tipo === 'I' && !S.pacs.some(function (p) { return norm(p.nombre) === norm(d.paciente); })) S.pacs.push({ id: 'nuevo-' + idNuevo(), nombre: d.paciente, cedula: d.cedula || '', visitas: 0 });
+  if (d.tipo === 'I') {
+    var pl = S.pacs.filter(function (p) { return norm(p.nombre) === norm(d.paciente); })[0];
+    if (!pl) S.pacs.push({ id: 'nuevo-' + idNuevo(), nombre: d.paciente, cedula: d.cedula || '', sobrenombre: d.sobrenombre || '', visitas: 0 });
+    else if (d.sobrenombre && (!pl.sobrenombre || S.u.rol === 'admin')) pl.sobrenombre = d.sobrenombre;
+  }
   toast('Guardado: ' + (d.tipo === 'E' ? '−' : '+') + dinero(d.monto, d.moneda) + ' · ' + d.paciente + (SIN_RED ? ' (se enviará al volver la señal)' : ''));
   limpiarForm(); window.scrollTo(0, 0);
   return Promise.resolve();
@@ -764,7 +774,13 @@ function buscarPac(q, porCedula) {
     var n = norm(q); if (n.length < 2) return [];
     var toks = n.split(' ');
     S.pacs.forEach(function (p) {
-      var pn = norm(p.nombre), pt = pn.split(' '), s = 0;
+      var pn = norm(p.nombre), pt = pn.split(' '), s = 0, so = norm(p.sobrenombre || '');
+      if (so) {   // sobrenombre: «Willy» encuentra a Guillermo Pérez Mora
+        var sos = so.split(/\s*,\s*|\s+/);
+        if (so.indexOf(n) === 0 || sos.some(function (w) { return w.indexOf(n) === 0; })) { res.push({ p: p, s: -20 }); return; }
+        var resto = toks.filter(function (t) { return !sos.some(function (w) { return w.indexOf(t) === 0; }); });
+        if (resto.length < toks.length && resto.every(function (t) { return pt.some(function (w) { return w.indexOf(t) === 0; }); })) { res.push({ p: p, s: -15 }); return; }
+      }
       var todos = toks.every(function (t) {
         if (pt.some(function (w) { return w.indexOf(t) === 0; })) return true;
         if (t.length >= 4 && pt.some(function (w) { return lev(t, w.slice(0, t.length)) <= 1; })) { s += 5; return true; }
@@ -778,6 +794,8 @@ function buscarPac(q, porCedula) {
   res.sort(function (a, b) { return a.s - b.s || (b.p.ultimo || '').localeCompare(a.p.ultimo || '') || (b.p.visitas || 0) - (a.p.visitas || 0) || a.p.nombre.localeCompare(b.p.nombre); });
   return res.slice(0, 8).map(function (x) { return x.p; });
 }
+/** «Willy · Guillermo Pérez Mora» cuando el paciente tiene sobrenombre. */
+function nombrePac(p) { return p.sobrenombre ? '<b>' + esc(p.sobrenombre) + '</b> · ' + esc(p.nombre) : '<b>' + esc(p.nombre) + '</b>'; }
 function detallePac(p) {
   var d = [];
   if (p.cedula) d.push('Cédula ' + p.cedula);
@@ -789,7 +807,7 @@ function sugerir(inp, caja, alElegir, porCedula, avisoNuevo, alEscribir) {
   inp.addEventListener('input', function () {
     if (alEscribir) alEscribir();
     var l = buscarPac(inp.value, porCedula);
-    var h = l.map(function (p) { return '<button type="button" class="sg" data-pid="' + esc(p.id) + '"><b>' + esc(p.nombre) + '</b><small>' + esc(detallePac(p)) + '</small></button>'; }).join('');
+    var h = l.map(function (p) { return '<button type="button" class="sg" data-pid="' + esc(p.id) + '">' + nombrePac(p) + '<small>' + esc(detallePac(p)) + '</small></button>'; }).join('');
     if (!l.length && avisoNuevo && norm(inp.value).length >= 3) h = '<div class="sgn">Paciente nuevo: se guardará al registrar el pago.</div>';
     caja.innerHTML = h; caja.hidden = !h;
   });
@@ -802,7 +820,7 @@ function sugerir(inp, caja, alElegir, porCedula, avisoNuevo, alEscribir) {
   inp.addEventListener('blur', function () { setTimeout(function () { caja.hidden = true; }, 250); });
 }
 function elegirPacForm(p) {
-  $('f_paciente').value = p.nombre; $('f_cedula').value = p.cedula || '';
+  $('f_paciente').value = p.nombre; $('f_cedula').value = p.cedula || ''; $('f_sobre').value = p.sobrenombre || '';
   S.pacSel = p; S.hist = null;
   $('recuadro').innerHTML = '<p class="nota">Buscando pagos anteriores…</p>';
   llamar('historialPaciente', { nombre: p.nombre, cedula: p.cedula }, true).then(function (d) {
@@ -932,7 +950,7 @@ function pintarBuscar() {
     q.addEventListener('input', function () {
       if (/\d{3}/.test(q.value)) {
         var l = buscarPac(q.value, true);
-        if (l.length) { $('b_sug').innerHTML = l.map(function (p) { return '<button type="button" class="sg" data-pid="' + esc(p.id) + '"><b>' + esc(p.nombre) + '</b><small>' + esc(detallePac(p)) + '</small></button>'; }).join(''); $('b_sug').hidden = false; }
+        if (l.length) { $('b_sug').innerHTML = l.map(function (p) { return '<button type="button" class="sg" data-pid="' + esc(p.id) + '">' + nombrePac(p) + '<small>' + esc(detallePac(p)) + '</small></button>'; }).join(''); $('b_sug').hidden = false; }
       }
     });
     if (S.ficha) pintarFicha('b_res');
@@ -1024,7 +1042,7 @@ function pintarAdmin() {
     $('a_plista').innerHTML = listaPacAdmin(S.pacs.filter(function (x) {
       if (A.filtro === 'R' && x.revisado) return false;
       if (A.filtro === 'C' && x.cedula) return false;
-      return !qq || norm(x.nombre).indexOf(qq) >= 0 || (soloCed(A.q) && x.cedula && soloCed(x.cedula).indexOf(soloCed(A.q)) >= 0);
+      return !qq || norm(x.nombre).indexOf(qq) >= 0 || norm(x.sobrenombre || '').indexOf(qq) >= 0 || (soloCed(A.q) && x.cedula && soloCed(x.cedula).indexOf(soloCed(A.q)) >= 0);
     }).sort(function (a, b) { return a.nombre.localeCompare(b.nombre); }));
   });
   $('a_archPac').addEventListener('change', function () { leerArchivo(this.files[0]).then(previaPacientes).catch(falla); this.value = ''; });
@@ -1493,19 +1511,20 @@ function abonoAnular(id) {
 function listaPacAdmin(l) {
   if (!l.length) return '<p class="nota">Sin pacientes en esta vista.</p>';
   return l.slice(0, 40).map(function (p) {
-    return '<div class="reg"><div class="m"><b>' + esc(p.nombre) + '</b><small>' + esc(detallePac(p)) + (p.telefono ? ' · Tel. ' + esc(p.telefono) : '') + '</small>' + (p.revisado ? '' : '<small><span class="et">Por revisar</span></small>') + '</div>' +
+    return '<div class="reg"><div class="m">' + nombrePac(p) + '<small>' + esc(detallePac(p)) + (p.telefono ? ' · Tel. ' + esc(p.telefono) : '') + '</small>' + (p.revisado ? '' : '<small><span class="et">Por revisar</span></small>') + '</div>' +
       '<div class="v"><div class="acc"><button class="mini" data-acc="pacEditar" data-id="' + esc(p.id) + '">Editar</button><button class="mini" data-acc="pacFusionar" data-id="' + esc(p.id) + '">Fusionar</button></div></div></div>';
   }).join('') + (l.length > 40 ? '<p class="nota">Mostrando 40 de ' + l.length + '. Escribe para buscar.</p>' : '');
 }
 function pacEditar(id) {
-  var p = S.pacs.filter(function (x) { return x.id === id; })[0] || { id: '', nombre: '', cedula: '', telefono: '' };
+  var p = S.pacs.filter(function (x) { return x.id === id; })[0] || { id: '', nombre: '', cedula: '', telefono: '', sobrenombre: '' };
   modal('<h2>' + (p.id ? 'Editar paciente' : 'Nuevo paciente') + '</h2><label for="p_n">Nombre completo</label><input id="p_n" type="text" value="' + esc(p.nombre) + '">' +
+    '<label for="p_s">Sobrenombre (opcional)</label><input id="p_s" type="text" autocapitalize="words" placeholder="Ej. Willy. Si son varios: Willy, Memo" value="' + esc(p.sobrenombre || '') + '">' +
     '<label for="p_c">Cédula o pasaporte (opcional)</label><input id="p_c" type="text" value="' + esc(p.cedula) + '"><label for="p_t">Teléfono (opcional)</label><input id="p_t" type="text" value="' + esc(p.telefono) + '">' +
     (p.id ? '<p class="nota">Si cambias el nombre, también se actualiza en sus pagos anteriores.</p>' : '') +
     '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="pacGuardar" data-id="' + esc(p.id) + '">Guardar</button></div>');
 }
 function pacGuardar(id) {
-  llamar('guardarPaciente', { id: id, nombre: $('p_n').value, cedula: $('p_c').value, telefono: $('p_t').value }).then(function (d) { S.pacs = d.pacientes; cerrar(); toast('Paciente guardado.'); pintarAdmin(); }).catch(falla);
+  llamar('guardarPaciente', { id: id, nombre: $('p_n').value, sobrenombre: $('p_s').value, cedula: $('p_c').value, telefono: $('p_t').value }).then(function (d) { S.pacs = d.pacientes; cerrar(); toast('Paciente guardado.'); pintarAdmin(); }).catch(falla);
 }
 function pacFusionar(id) {
   var p = S.pacs.filter(function (x) { return x.id === id; })[0]; if (!p) return;
@@ -1601,9 +1620,10 @@ function leerArchivo(file) {
 }
 function previaPacientes(filas) {
   if (!filas.length) return toast('El archivo está vacío.', true);
-  var cab = filas[0].map(norm), iN = -1, iA = [], iC = -1, iT = -1;
+  var cab = filas[0].map(norm), iN = -1, iA = [], iC = -1, iT = -1, iS = -1;
   cab.forEach(function (c, i) {
-    if (/apellido/.test(c)) iA.push(i);
+    if (iS < 0 && /sobrenombre|apodo|alias/.test(c)) iS = i;
+    else if (/apellido/.test(c)) iA.push(i);
     else if (iN < 0 && /nombre|paciente/.test(c)) iN = i;
     else if (iC < 0 && /cedula|identific|pasaporte|^id$/.test(c)) iC = i;
     else if (iT < 0 && /tel|celular|movil/.test(c)) iT = i;
@@ -1612,7 +1632,7 @@ function previaPacientes(filas) {
   if (iN >= 0) datos = filas.slice(1); else { iN = 0; iC = filas[0].length > 1 ? 1 : -1; iT = filas[0].length > 2 ? 2 : -1; }
   var lista = datos.map(function (f) {
     var n = [f[iN]].concat(iA.map(function (i) { return f[i]; })).map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' ');
-    return { nombre: n, cedula: iC >= 0 ? String(f[iC] || '').trim() : '', telefono: iT >= 0 ? String(f[iT] || '').trim() : '' };
+    return { nombre: n, cedula: iC >= 0 ? String(f[iC] || '').trim() : '', telefono: iT >= 0 ? String(f[iT] || '').trim() : '', sobrenombre: iS >= 0 ? String(f[iS] || '').trim() : '' };
   });
   var validos = lista.filter(function (x) { return x.nombre; }), vistos = {}, rep = 0, pareceNuevo = 0;
   S.pacs.forEach(function (p) { vistos['n:' + norm(p.nombre)] = 1; if (p.cedula) vistos['c:' + soloCed(p.cedula)] = 1; });
