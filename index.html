@@ -62,6 +62,7 @@ button.grande{width:100%;font-size:18px;padding:16px;margin-top:16px}
 .aviso{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
 .info{background:var(--okbg);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
 .nota{font-size:13px;color:var(--tx2);margin:6px 0}
+.sello{display:block;font-size:12px;color:var(--tx2);margin:0 2px 6px;text-align:right}.sello:empty,.sello[data-s=""]{display:none}.card .sello{text-align:left;margin:-4px 0 8px}
 .reg{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .reg:last-child{border-bottom:0}
 .reg .m{flex:1;min-width:0}.reg .m b{display:block;overflow:hidden;text-overflow:ellipsis}
@@ -212,6 +213,7 @@ nav button{font-size:clamp(12px,3.3vw,16px)}
         <button class="pri grande" data-acc="guardar" id="btnGuardar">Guardar</button>
       </div>
     </section>
+    <small id="selloVista" class="sello" data-s=""></small>
     <section id="v-hoy" hidden></section>
     <section id="v-buscar" hidden></section>
     <section id="v-caja" hidden></section>
@@ -247,7 +249,7 @@ var S = { token: null, u: null, cat: null, pacs: [], tcs: [], hoy: '', vista: 'r
   prods: [], prod: { q: '', res: null, edit: null },
   editId: null, editOrig: null, vuelve: 'hoy', pacSel: null, hist: null, mapa: {},
   lista: { fecha: '', regs: [] }, filtro: 'T', verAnulados: false,
-  busca: { modo: 'paciente', regs: null, desde: '', hasta: '' }, ficha: null, adm: { filtro: 'T', q: '', pend: null, tab: 'stats', mes: '', stats: null }, _res: null, _n: 0 };
+  busca: { modo: 'paciente', regs: null, desde: '', hasta: '' }, ficha: null, adm: { filtro: 'T', q: '', pend: null, tab: 'stats', mes: '', stats: null }, _res: null, _n: 0, sellos: {} };
 var ETQ = { fecha: 'Fecha', tipo: 'Ingreso o egreso', moneda: 'Moneda', monto: 'Monto', metodo: 'Método de pago', paciente: 'Paciente',
   cedula: 'Cédula', concepto: 'Concepto', personal: 'Personal responsable', notas: 'Notas' };
 function $(id) { return document.getElementById(id); }
@@ -302,7 +304,7 @@ function viaGoogle(accion, datos) {
 /* Pedidos que solo leen: se pueden repetir sin riesgo. Los demás llevan una marca única (_idc) para que,
    si se repiten porque se cortó la respuesta, Google devuelva el mismo resultado en vez de guardar dos veces. */
 var SOLO_LECTURA = { init: 1, login: 1, listar: 1, historialPaciente: 1, tcPendientes: 1, listarUsuarios: 1, historialRegistro: 1, ultimasModificaciones: 1,
-  estadisticas: 1, tendencia: 1, gastosMes: 1, comisiones: 1, cajaEstado: 1, productos: 1, productoMovs: 1, cierreDia: 1 };
+  estadisticas: 1, tendencia: 1, gastosMes: 1, comisiones: 1, cajaEstado: 1, productos: 1, productoMovs: 1, cierreDia: 1, sincronizar: 1 };
 function fetchUnaVez(accion, datos, espera) {
   var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, espera);
   return fetch(SIAMO_SERVIDOR, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store', redirect: 'follow',
@@ -339,7 +341,14 @@ function llamar(accion, datos, silencioso) {
     try { r = JSON.parse(t); } catch (e) {
       throw new Error(/^\s*</.test(String(t)) ? 'Google no devolvió datos. Revise que la app esté publicada con «Quién tiene acceso: Cualquier usuario».' : 'Respuesta inesperada del servidor.');
     }
-    if (r.ok) return r.datos;
+    if (r.ok) {
+      if (!SOLO_LECTURA[accion] && accion !== 'login' && accion !== 'cambiarClave') {
+        if (r.datos && r.datos.registro) locPoner(r.datos.registro);
+        if (r.datos && r.datos.paciente && typeof ponerPaciente === 'function') ponerPaciente(r.datos.paciente);
+        programarSync(400);   // lo demás que haya cambiado (por ejemplo una venta con su ingreso) llega enseguida
+      }
+      return r.datos;
+    }
     var x = new Error(r.mensaje || 'Ocurrió un error.');
     if (r.error === 'SESION') { x.sesion = true; salir(); }
     throw x;
@@ -382,6 +391,7 @@ function mostrarApp(hoy) {
   $('login').hidden = true; $('app').hidden = false;
   llenarSelects(); limpiarForm(); pintarTC(); ir('registrar');
   cargarCola();
+  locCargar();
   codigoDeVuelta();
 }
 function iniciar() {
@@ -453,7 +463,8 @@ function colaOk(it, r) {
   var reg = r && r.registro;
   if (reg) {
     indexar([reg]);
-    if (S.lista.fecha === reg.fecha && !S.lista.regs.some(function (x) { return x.id === reg.id; })) S.lista.regs.push(reg);
+    if (locCubre(S.lista.fecha)) S.lista.regs = locEntre(S.lista.fecha, S.lista.fecha);
+    else if (S.lista.fecha === reg.fecha && !S.lista.regs.some(function (x) { return x.id === reg.id; })) S.lista.regs.push(reg);
     guardarListaHoy();
   }
   if (it.accion === 'productoVendido' && r.producto) {
@@ -508,6 +519,177 @@ function prodsConCola(l) {
   return l || [];
 }
 
+/* ---------- copia local (camino A): cada teléfono guarda lo que su usuario puede ver y lee de ahí al instante ----------
+   Se guarda en IndexedDB (año en curso y el anterior). Google sigue siendo la fuente: cada minuto, al abrir y al volver
+   a la app se piden solo los cambios. Si el teléfono no permite IndexedDB, la copia vive solo mientras la app está abierta. */
+var LOC = { listo: false, correo: '', marca: '', rangoDesde: '', firmas: {}, completoEn: 0, regs: {}, vistas: {}, t: 0 };
+var IDB = null, SYNC = { enCurso: false, timer: null, cargando: false, err: false };
+function idbAbrir() {
+  if (IDB) return IDB;
+  IDB = new Promise(function (res) {
+    try {
+      var rq = indexedDB.open('siamo', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+      rq.onsuccess = function () { res(rq.result); };
+      rq.onerror = rq.onblocked = function () { res(null); };
+    } catch (e) { res(null); }
+  });
+  return IDB;
+}
+function idbLeer(k) {
+  return idbAbrir().then(function (db) {
+    if (!db) return null;
+    return new Promise(function (res) { try { var r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; } catch (e) { res(null); } });
+  });
+}
+function idbPoner(k, v) {
+  return idbAbrir().then(function (db) {
+    if (!db) return;
+    return new Promise(function (res) { try { var tx = db.transaction('kv', 'readwrite'); if (v === null) tx.objectStore('kv').delete(k); else tx.objectStore('kv').put(v, k); tx.oncomplete = tx.onerror = tx.onabort = function () { res(); }; } catch (e) { res(); } });
+  });
+}
+function idbBorrarTodo() {
+  return idbAbrir().then(function (db) {
+    if (!db) return;
+    return new Promise(function (res) { try { var tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').clear(); tx.oncomplete = tx.onerror = tx.onabort = function () { res(); }; } catch (e) { res(); } });
+  });
+}
+function locVaciar() { LOC = { listo: false, correo: '', marca: '', rangoDesde: '', firmas: {}, completoEn: 0, regs: {}, vistas: {}, t: 0 }; }
+/** Al entrar: carga la copia del teléfono (si es de este usuario) y pide los cambios a Google. */
+function locCargar() {
+  var correo = S.u.correo;
+  return idbLeer('copia').then(function (c) {
+    if (!S.u || S.u.correo !== correo) return;
+    if (c && c.correo === correo) {
+      LOC = { listo: true, correo: correo, marca: c.marca, rangoDesde: c.rangoDesde, firmas: c.firmas || {}, completoEn: c.completoEn || 0, regs: {}, vistas: c.vistas || {}, t: c.t || 0 };
+      (c.regs || []).forEach(function (r) { LOC.regs[r.id] = r; });
+      indexar(c.regs || []);
+      locRepintar();
+    } else {
+      if (c) idbBorrarTodo();   // era de otra persona: se borra
+      locVaciar(); LOC.correo = correo;
+    }
+  }).then(function () { sincronizar(); });
+}
+var LOC_GUARDAR = null;
+function locGuardar() { clearTimeout(LOC_GUARDAR); LOC_GUARDAR = setTimeout(locGuardarYa, 300); }
+function locGuardarYa() {
+  if (!LOC_GUARDAR) return;
+  clearTimeout(LOC_GUARDAR); LOC_GUARDAR = null;
+  (function () {
+    if (!LOC.correo || !S.u || S.u.correo !== LOC.correo) return;
+    var regs = Object.keys(LOC.regs).map(function (k) { return LOC.regs[k]; });
+    idbPoner('copia', { correo: LOC.correo, marca: LOC.marca, rangoDesde: LOC.rangoDesde, firmas: LOC.firmas, completoEn: LOC.completoEn, regs: regs, vistas: LOC.vistas, t: LOC.t });
+  })();
+}
+window.addEventListener('pagehide', locGuardarYa);   // si se cierra la app justo después de un cambio, se guarda igual
+/** ¿La copia del teléfono tiene todo lo de esa fecha en adelante? */
+function locCubre(desde) { return LOC.listo && !!LOC.rangoDesde && desde >= LOC.rangoDesde; }
+/** Un registro que llega de Google (al guardar, editar, anular…) entra de una vez a la copia. */
+function locPoner(r) {
+  if (!r || !r.id || !LOC.listo) return;
+  if (r.fecha < LOC.rangoDesde) { delete LOC.regs[r.id]; } else LOC.regs[r.id] = r;
+  indexar([r]); locGuardar();
+}
+function ordenarRegs(l) { return l.sort(function (a, b) { return a.fecha !== b.fecha ? (a.fecha < b.fecha ? 1 : -1) : (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0); }); }
+/** El permiso de editar viene de Google; para el trabajador vence al cambiar el día. */
+function conPermiso(r) {
+  if (r.editable && S.u && S.u.rol !== 'admin' && String(r.ts).slice(0, 10) !== S.hoy) { var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; }); c.editable = false; return c; }
+  return r;
+}
+function locEntre(desde, hasta) {
+  var l = [];
+  Object.keys(LOC.regs).forEach(function (k) { var r = LOC.regs[k]; if (r.fecha >= desde && r.fecha <= hasta) l.push(conPermiso(r)); });
+  return ordenarRegs(l);
+}
+function mismoPac(r, n, c) { var rc = soloCed(r.cedula); if (c && rc && rc === c) return true; return norm(r.paciente) === n && (!c || !rc || rc === c); }
+function locPaciente(nombre, cedula) {
+  var n = norm(nombre), c = soloCed(cedula), l = [];
+  Object.keys(LOC.regs).forEach(function (k) { var r = LOC.regs[k]; if (mismoPac(r, n, c)) l.push(conPermiso(r)); });
+  return ordenarRegs(l);
+}
+/** Pide a Google solo lo que cambió desde la última vez. */
+function sincronizar(forzarCompleto) {
+  if (!S.u || !S.token || !LOC.correo) return Promise.resolve();
+  if (SYNC.enCurso) { SYNC.otra = true; return SYNC.enCurso; }
+  var completo = forzarCompleto || !LOC.listo || Date.now() - LOC.completoEn > 7 * 86400000;   // una vez por semana se baja todo de nuevo
+  var correo = LOC.correo;
+  SYNC.cargando = true; pintarSello();
+  SYNC.enCurso = llamar('sincronizar', completo ? {} : { marca: LOC.marca, rangoDesde: LOC.rangoDesde, firmas: LOC.firmas }, true).then(function (d) {
+    if (!S.u || S.u.correo !== correo) return;
+    if (d.completo) { LOC.regs = {}; LOC.completoEn = Date.now(); }
+    d.registros.forEach(function (r) { LOC.regs[r.id] = r; });
+    d.quitar.forEach(function (id) { delete LOC.regs[id]; delete S.mapa[id]; });
+    indexar(d.registros);
+    LOC.marca = d.marca; LOC.rangoDesde = d.rangoDesde; LOC.firmas = d.firmas; LOC.listo = true; LOC.t = Date.now(); SYNC.err = false;
+    var cambioListas = false;
+    if (d.pacientes) { S.pacs = d.pacientes; cambioListas = true; }
+    if (d.productos) { S.prods = prodsConCola(d.productos); cambioListas = true; if (S.vista === 'productos') { if (S.prod.res && S.prod.res.p) S.prod.res.p = prodPorId(S.prod.res.p.id) || S.prod.res.p; pintarListaProd(); } pintarAlertaInv(); }
+    if (d.tcs) { S.tcs = d.tcs; cambioListas = true; pintarTC(); }
+    if (d.catalogos) { S.cat = d.catalogos; cambioListas = true; var met = $('f_metodo').value; llenarSelects(); $('f_metodo').value = met; }
+    if (cambioListas) { var c = leerCacheInit(); if (c) { c.pacientes = S.pacs; c.productos = S.prods; c.tcs = S.tcs; c.catalogos = S.cat; guardarCacheInit(c); } }
+    if (d.hoy && d.hoy !== S.hoy) S._ultRefresco = 0;   // cambió el día: refrescarInit lo ajusta todo al volver
+    locGuardar();
+    if (d.completo || d.registros.length || d.quitar.length) locRepintar();
+  }).catch(function () { SYNC.err = true; }).then(function () {
+    SYNC.enCurso = null; SYNC.cargando = false; pintarSello();
+    if (SYNC.otra) { SYNC.otra = false; programarSync(300); }
+  });
+  return SYNC.enCurso;
+}
+function programarSync(ms) { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(function () { sincronizar(); }, ms || 0); }
+/** Repinta lo que se está viendo con la copia local. */
+function locRepintar() {
+  if (S.vista === 'hoy' && locCubre(S.lista.fecha)) { S.lista.regs = locEntre(S.lista.fecha, S.lista.fecha); pintarHoy(); cargarCierreDia(S.lista.fecha); }
+  if (S.vista === 'buscar' && S.busca.modo === 'fechas' && S.busca.regs && locCubre(S.busca.desde)) { S.busca.regs = locEntre(S.busca.desde, S.busca.hasta); if ($('b_res')) pintarResFechas(); }
+  if (S.vista === 'buscar' && S.busca.modo === 'paciente' && S.ficha && S.ficha.local && $(S.ficha.cont)) { refrescarFichaLocal(); }
+  if (S.vista === 'registrar' && S.pacSel && S.pacSel.id && S.hist && S.hist.local) {
+    var viejos = S.hist.filter(function (r) { return r.fecha < LOC.rangoDesde; });
+    S.hist = locPaciente(S.pacSel.nombre, S.pacSel.cedula).filter(esIngresoActivo).concat(viejos); S.hist.local = true; pintarRecuadro();
+  }
+}
+function esIngresoActivo(r) { return r.tipo === 'I' && r.estado === 'Activo'; }
+
+/* ---------- «actualizado hace X s»: lo que calcula Google se muestra de una vez con lo último guardado ---------- */
+/** Muestra lo guardado (si hay) y pide lo nuevo por detrás. poner(d) pinta. */
+function alDia(accion, datos, poner, sello) {
+  var k = accion + '|' + JSON.stringify(datos || {}), c = LOC.vistas[k];
+  if (c) { poner(c.d); }
+  S.sellos[sello] = { t: c ? c.t : 0, cargando: true, err: false }; pintarSello();
+  return llamar(accion, datos, !!c).then(function (d) {
+    LOC.vistas[k] = { t: Date.now(), d: d }; locLimpiarVistas(); locGuardar();
+    S.sellos[sello] = { t: Date.now(), cargando: false, err: false };
+    poner(d); pintarSello();
+    return d;
+  }, function (e) {
+    S.sellos[sello] = { t: c ? c.t : 0, cargando: false, err: true }; pintarSello();
+    if (!c) falla(e);
+  });
+}
+function locLimpiarVistas() {   // no guardar más de 40 pantallas
+  var ks = Object.keys(LOC.vistas); if (ks.length <= 40) return;
+  ks.sort(function (a, b) { return LOC.vistas[a].t - LOC.vistas[b].t; }).slice(0, ks.length - 40).forEach(function (k) { delete LOC.vistas[k]; });
+}
+function haceTxt(t) {
+  var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+  if (s < 10) return 'recién';
+  if (s < 60) return 'hace ' + s + ' s';
+  var m = Math.round(s / 60); if (m < 60) return 'hace ' + m + ' min';
+  var h = Math.round(m / 60); return h < 24 ? 'hace ' + h + ' h' : 'hace ' + Math.round(h / 24) + ' d';
+}
+function selloTxt(x) {
+  if (!x) return '';
+  if (x.cargando) return x.t ? '↻ Actualizando… (lo de ' + haceTxt(x.t) + ')' : '↻ Cargando…';
+  if (x.err) return x.t ? '⚠ Sin actualizar · ' + haceTxt(x.t) : '';
+  return x.t ? '✓ Actualizado ' + haceTxt(x.t) : '';
+}
+/** Pinta todos los sellos visibles (cada uno dice de qué dato es con data-s). */
+function pintarSello() {
+  S.sellos.sync = { t: LOC.t, cargando: SYNC.cargando, err: SYNC.err };
+  Array.prototype.forEach.call(document.querySelectorAll('.sello[data-s]'), function (el) { el.textContent = selloTxt(S.sellos[el.dataset.s]); });
+}
+function selloHTML(k) { return '<small class="sello" data-s="' + k + '">' + esc(selloTxt(S.sellos[k])) + '</small>'; }
+
 function toast(msg, mal) {
   var t = $('toast'); t.textContent = msg; t.className = 'on' + (mal ? ' mal' : '');
   clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = ''; }, mal ? 5000 : 2600);
@@ -551,6 +733,7 @@ function entrar() {
 }
 function salir() {
   guardarToken(null); borrarCacheInit(); S.u = null; COLA = [];
+  locVaciar(); S.mapa = {}; S.lista.regs = []; S.sellos = {}; idbBorrarTodo();   // los datos de la clínica no se quedan en el teléfono
   $('app').hidden = true; $('login').hidden = false; $('modal').hidden = true;
 }
 function menuCuenta() {
@@ -571,6 +754,7 @@ function ir(v) {
   S.vista = v;
   if (v !== 'productos') S.prod.res = null;
   ['registrar', 'hoy', 'buscar', 'caja', 'productos', 'admin'].forEach(function (x) { $('v-' + x).hidden = x !== v; });
+  $('selloVista').dataset.s = v === 'hoy' || v === 'buscar' ? 'sync' : v === 'caja' ? 'caja' : v === 'admin' ? 'admin' : ''; pintarSello();
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.className = b.dataset.v === v || (b.dataset.v === 'mov' && (v === 'hoy' || v === 'buscar')) ? 'on' : ''; });
   window.scrollTo(0, 0);
   if (v === 'hoy') cargarLista(S.lista.fecha);
@@ -943,12 +1127,15 @@ function sugerir(inp, caja, alElegir, porCedula, avisoNuevo, alEscribir) {
 function elegirPacForm(p) {
   $('f_paciente').value = p.nombre; $('f_cedula').value = p.cedula || ''; $('f_sobre').value = p.sobrenombre || '';
   S.pacSel = p; S.hist = null;
-  $('recuadro').innerHTML = '<p class="nota">Buscando pagos anteriores…</p>';
+  if (LOC.listo) { S.hist = locPaciente(p.nombre, p.cedula).filter(esIngresoActivo); S.hist.local = true; pintarRecuadro(); }   // al instante
+  else $('recuadro').innerHTML = '<p class="nota">Buscando pagos anteriores…</p>';
   llamar('historialPaciente', { nombre: p.nombre, cedula: p.cedula }, true).then(function (d) {
     if (S.pacSel !== p) return;
-    S.hist = d.registros.filter(function (r) { return r.tipo === 'I' && r.estado === 'Activo'; });
+    var srv = d.registros.filter(esIngresoActivo);
+    if (LOC.listo) { var loc = locPaciente(p.nombre, p.cedula).filter(esIngresoActivo); S.hist = loc.concat(srv.filter(function (r) { return r.fecha < LOC.rangoDesde; })); S.hist.local = true; }
+    else S.hist = srv;
     pintarRecuadro();
-  }).catch(function () { $('recuadro').innerHTML = ''; });
+  }).catch(function () { if (!S.hist) $('recuadro').innerHTML = ''; });
 }
 function pintarRecuadro() {
   if (!S.pacSel || !S.pacSel.id || !S.hist || S.form.tipo === 'E') { if (!S.pacSel || S.form.tipo === 'E') $('recuadro').innerHTML = ''; return; }
@@ -1027,6 +1214,10 @@ function chipsFiltro() {
 function cargarLista(fecha) {
   var f = fecha || S.hoy, misma = f === S.lista.fecha;
   S.lista.fecha = f;
+  if (locCubre(f)) {   // está en la copia del teléfono: al instante, sin esperar a Google
+    S.lista.regs = locEntre(f, f); pintarHoy(); cargarCierreDia(f);
+    return Promise.resolve();
+  }
   if (!misma) S.lista.regs = [];
   pintarHoy();   // lo que ya se tenía aparece de una vez
   return llamar('listar', { desde: f }, misma && S.lista.regs.length > 0).then(function (d) {
@@ -1056,7 +1247,7 @@ function pintarHoy() {
 /* ---------- cierre del día (solo admin) ---------- */
 function cargarCierreDia(f) {
   if (!S.u || S.u.rol !== 'admin') return;
-  llamar('cierreDia', { fecha: f }, true).then(function (d) { S.cierre = d; if (S.vista === 'hoy' && S.lista.fecha === d.fecha) pintarCierreDia(); }).catch(function () {});
+  alDia('cierreDia', { fecha: f }, function (d) { S.cierre = d; if (S.vista === 'hoy' && S.lista.fecha === d.fecha) pintarCierreDia(); }, 'cierre');
 }
 function pintarCierreDia() {
   var c = $('cierreDia'); if (!c) return;
@@ -1064,7 +1255,7 @@ function pintarCierreDia() {
   if (!d || d.fecha !== S.lista.fecha) { c.innerHTML = '<div class="card cierre"><h2>Cierre del día</h2><p class="nota">Cargando…</p></div>'; return; }
   var t = d.total, pend = COLA.filter(function (x) { return x.extra && x.extra.reg && x.extra.reg.fecha === d.fecha; }).length;
   var fila = function (x, ing) { return '<tr><td>' + esc(x.metodo) + ' <small class="nota">(' + x.n + ')</small></td><td class="n">' + dinero(x.colones, 'Colones') + (x.dolares ? '<br><small class="nota">incluye $' + miles(x.dolares) + '</small>' : '') + '</td>' + (ing ? '<td class="n">' + dinero(x.neto, 'Colones') + '</td>' : '') + '</tr>'; };
-  var h = '<div class="card cierre"><h2>Cierre del día</h2>' +
+  var h = '<div class="card cierre"><h2>Cierre del día</h2>' + selloHTML('cierre') +
     '<div class="kpis"><div><small>Ingresos</small><b>₡' + miles(Math.round(t.bruto)) + '</b><small>neto ₡' + miles(Math.round(t.neto)) + '</small></div>' +
     '<div><small>Egresos</small><b>₡' + miles(Math.round(t.egresos)) + '</b><small>' + t.nEgr + (t.nEgr === 1 ? ' movimiento' : ' movimientos') + '</small></div>' +
     '<div><small>Queda</small><b>₡' + miles(Math.round(t.neto - t.egresos)) + '</b><small>neto − egresos</small></div></div>';
@@ -1121,6 +1312,8 @@ function pintarBuscar() {
 function buscarFechas() {
   S.busca.desde = $('b_d') ? $('b_d').value : S.busca.desde; S.busca.hasta = $('b_h') ? $('b_h').value : S.busca.hasta;
   if (!S.busca.desde || !S.busca.hasta) return toast('Elige las dos fechas.', true);
+  if (S.busca.hasta < S.busca.desde) { var t = S.busca.desde; S.busca.desde = S.busca.hasta; S.busca.hasta = t; }
+  if (locCubre(S.busca.desde)) { S.busca.regs = locEntre(S.busca.desde, S.busca.hasta); pintarResFechas(); return; }
   llamar('listar', { desde: S.busca.desde, hasta: S.busca.hasta }).then(function (d) { S.busca.regs = d.registros; indexar(d.registros); pintarResFechas(); }).catch(falla);
 }
 function pintarResFechas() {
@@ -1129,12 +1322,29 @@ function pintarResFechas() {
     '<div class="card">' + (l.length ? l.map(function (r) { return filaReg(r, true); }).join('') : '<p class="nota">No hay movimientos en esas fechas.</p>') + '</div>';
 }
 function abrirFicha(nombre, cedula, cont) {
+  if (LOC.listo && (nombre || cedula)) {   // de una vez con la copia del teléfono; Google completa los años anteriores
+    var l = locPaciente(nombre, cedula);
+    S.ficha = { nombre: nombre || (l[0] ? l[0].paciente : 'Sin resultados'), cedula: cedula, regs: l, con: '', desde: '', hasta: '', local: true, viejos: [], buscandoViejos: true };
+    pintarFicha(cont);
+    var F = S.ficha;
+    return llamar('historialPaciente', { nombre: nombre, cedula: cedula }, true).then(function (d) {
+      if (S.ficha !== F) return;
+      indexar(d.registros);
+      F.viejos = d.registros.filter(function (r) { return r.fecha < LOC.rangoDesde; }); F.buscandoViejos = false;
+      refrescarFichaLocal();
+    }).catch(function () { if (S.ficha === F) { F.buscandoViejos = false; refrescarFichaLocal(); } });
+  }
   return llamar('historialPaciente', { nombre: nombre, cedula: cedula }).then(function (d) {
     indexar(d.registros);
     if (!nombre && d.registros[0]) nombre = d.registros[0].paciente;
     S.ficha = { nombre: nombre || 'Sin resultados', cedula: cedula, regs: d.registros, con: '', desde: '', hasta: '' };
     pintarFicha(cont);
   }).catch(falla);
+}
+function refrescarFichaLocal() {
+  var F = S.ficha; if (!F || !F.local) return;
+  F.regs = locPaciente(F.nombre, F.cedula).concat(F.viejos || []);
+  if (F.cont === 'modalC' ? !$('modal').hidden : $(F.cont)) pintarFicha(F.cont);
 }
 function pintarFicha(cont) {
   var F = S.ficha; F.cont = cont;
@@ -1148,7 +1358,8 @@ function pintarFicha(cont) {
     if (F.hasta && r.fecha > F.hasta) return false;
     return true;
   });
-  var h = '<div class="card"><h2>' + esc(F.nombre) + '</h2><p class="nota">' + (F.cedula ? 'Cédula ' + esc(F.cedula) : 'Sin cédula registrada') + '</p>';
+  var h = '<div class="card"><h2>' + esc(F.nombre) + '</h2><p class="nota">' + (F.cedula ? 'Cédula ' + esc(F.cedula) : 'Sin cédula registrada') + '</p>' +
+    (F.buscandoViejos ? '<p class="nota sello">↻ Buscando pagos de años anteriores…</p>' : '');
   if (!act.length) h += '<p class="nota">No tiene pagos registrados.</p>';
   else {
     h += '<div class="tot"><div><small>Total pagado</small><b>₡' + miles(tc) + (td ? ' + $' + miles(td) : '') + '</b></div><div><small>Pagos</small><b>' + act.length + '</b></div>' +
@@ -1217,7 +1428,7 @@ function sumarMes(m, n) { var y = Number(m.slice(0, 4)), x = Number(m.slice(5, 7
 function pct(x, total) { return total ? (x / total * 100).toFixed(1).replace('.', ',') + ' %' : '0 %'; }
 function cargarStats(mes) {
   S.adm.mes = mes;
-  llamar('estadisticas', { mes: mes }).then(function (d) { S.adm.stats = d; pintarStats(); }).catch(falla);
+  alDia('estadisticas', { mes: mes }, function (d) { if (S.adm.mes === mes) { S.adm.stats = d; pintarStats(); } }, 'admin');
 }
 function tablaPct(titulo, col, lista, total) {
   if (!lista.length) return '';
@@ -1271,7 +1482,7 @@ function pintarStats() {
   cargarTendencia(d.mes);
 }
 /* ---------- caja de efectivo ---------- */
-function cargarCaja() { llamar('cajaEstado').then(function (d) { S.caja = d; pintarCaja(); }).catch(falla); }
+function cargarCaja() { alDia('cajaEstado', {}, function (d) { S.caja = d; pintarCaja(); }, 'caja'); }
 function dosMonedas(c, d) { return '₡' + miles(c) + (d ? ' · $' + miles(d) : ''); }
 function difTxt(c, d) {
   if (!c && !d) return '<span class="et verde">Cuadró</span>';
@@ -1504,7 +1715,7 @@ function cambiarMes(accion) {
 function escucharMes() { $('a_mes').addEventListener('change', function () { if (this.value) cargarMes(this.value); }); }
 function cargarGastos(mes) {
   S.adm.mes = mes;
-  llamar('gastosMes', { mes: mes }).then(function (d) { S.adm.gastos = d; pintarGastos(); }).catch(falla);
+  alDia('gastosMes', { mes: mes }, function (d) { if (S.adm.mes === mes) { S.adm.gastos = d; pintarGastos(); } }, 'admin');
 }
 function gastoPorId(id) { return (S.adm.gastos ? S.adm.gastos.filas : []).filter(function (g) { return g.id === id; })[0]; }
 function pintarGastos() {
@@ -1581,7 +1792,7 @@ function gfEliminar(id) {
 }
 function cargarComis(mes) {
   S.adm.mes = mes;
-  llamar('comisiones', { mes: mes }).then(function (d) { S.adm.comis = d; pintarComis(); }).catch(falla);
+  alDia('comisiones', { mes: mes }, function (d) { if (S.adm.mes === mes) { S.adm.comis = d; pintarComis(); } }, 'admin');
 }
 function pctTxt(n) { return String(Math.round(n * 100) / 100).replace('.', ',') + ' %'; }
 function pintarComis() {
@@ -2046,7 +2257,7 @@ function prodVendido(id) {
   $('pv_pac').focus();
 }
 function prodVendidoOk(id, aunque, dupOk) {
-  var p = prodPorId(id); if (!p) return;
+  var p = prodPorId(id); if (!p) { cerrar(); return toast('Este producto ya no está en la lista (lo quitaron desde otro teléfono).', true); }
   if ($('pv_n')) S.prod.v = { n: Math.round(parseNum($('pv_n').value)), pac: $('pv_pac').value.replace(/\s+/g, ' ').trim(),
     met: $('pv_met') ? $('pv_met').value : '', per: $('pv_per') ? $('pv_per').value : '', ced: S.prod.vpac && S.prod.vpac.nombre === $('pv_pac').value.trim() ? (S.prod.vpac.cedula || '') : '' };
   var v = S.prod.v;
@@ -2449,14 +2660,20 @@ $('f_conceptoOtro').addEventListener('input', pintarRecuadro);
 $('escTxt').addEventListener('input', function () { var t = this.value.replace(/\D/g, ''); if (t.length === 13 || (t.length >= 8 && /\s|\n/.test(this.value))) { this.value = t; ACC.escTxt(); } });
 $('escArchivo').addEventListener('change', function () { fotoCodigo(this.files && this.files[0]); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('escaner').hidden) cerrarEscaner(); });
-window.addEventListener('online', function () { sinRed(false); setTimeout(enviarCola, 800); });
+window.addEventListener('online', function () { sinRed(false); setTimeout(enviarCola, 800); programarSync(1200); });
 window.addEventListener('offline', function () { sinRed(true); });
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden || !S.u) return;
+  if (document.hidden) { locGuardarYa(); return; }
+  if (!S.u) return;
   setTimeout(enviarCola, 800);
   var ahora = Date.now();   // al volver a la app después de un rato, se actualiza lo guardado
-  if (!S._ultRefresco || ahora - S._ultRefresco > 60000) { S._ultRefresco = ahora; setTimeout(function () { refrescarInit(); if (S.vista === 'hoy') cargarLista(S.lista.fecha); }, 800); }
+  if (!S._ultRefresco || ahora - S._ultRefresco > 60000) { S._ultRefresco = ahora; setTimeout(function () { refrescarInit(); if (S.vista === 'hoy' && !locCubre(S.lista.fecha)) cargarLista(S.lista.fecha); }, 800); }
+  programarSync(800);   // trae lo que registraron los demás mientras la app estaba cerrada
+  if (S.vista === 'caja') setTimeout(cargarCaja, 900);
 });
+// cada minuto, mientras la app está a la vista, se piden los cambios de los demás teléfonos
+setInterval(function () { if (!document.hidden && S.u) sincronizar(); }, 60000);
+setInterval(pintarSello, 10000);
 setInterval(function () { if (COLA.some(function (x) { return x.estado === 'pendiente'; })) enviarCola(); }, 20000);
 // versión de GitHub: se guarda en el teléfono para abrir al instante; avisa cuando hay una versión nueva
 if (!EN_GOOGLE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
