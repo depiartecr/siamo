@@ -299,11 +299,36 @@ function viaGoogle(accion, datos) {
     google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(S.token, accion, datos || {});
   });
 }
-function viaFetch(accion, datos) {
-  var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+/* Pedidos que solo leen: se pueden repetir sin riesgo. Los demás llevan una marca única (_idc) para que,
+   si se repiten porque se cortó la respuesta, Google devuelva el mismo resultado en vez de guardar dos veces. */
+var SOLO_LECTURA = { init: 1, login: 1, listar: 1, historialPaciente: 1, tcPendientes: 1, listarUsuarios: 1, historialRegistro: 1, ultimasModificaciones: 1,
+  estadisticas: 1, tendencia: 1, gastosMes: 1, comisiones: 1, cajaEstado: 1, productos: 1, productoMovs: 1, cierreDia: 1 };
+function fetchUnaVez(accion, datos, espera) {
+  var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, espera);
   return fetch(SIAMO_SERVIDOR, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, cache: 'no-store', redirect: 'follow',
     body: JSON.stringify({ token: S.token, accion: accion, datos: datos || {} }), signal: ctl ? ctl.signal : undefined })
-    .then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }, function (e) { clearTimeout(t); throw e; });
+    .then(function (r) {
+      clearTimeout(t);
+      if (!r.ok) { var x = new Error('HTTP ' + r.status); x.reintentar = r.status >= 500 || r.status === 429 || r.status === 408; throw x; }
+      return r.text();
+    }, function (e) { clearTimeout(t); e.reintentar = true; throw e; });   // corte de red o Google tardó demasiado
+}
+/** Google a veces tarda en «despertar» (sobre todo en la mañana) o el iPhone corta el primer pedido al volver a la app.
+ *  Se reintenta solo, con pausas cortas, antes de dar el pedido por fallido. */
+function viaFetch(accion, datos) {
+  datos = datos || {};
+  if (!SOLO_LECTURA[accion] && !datos._idc) datos._idc = idNuevo();
+  var pausas = [0, 800, 2000, 4000], i = 0;
+  function intento() {
+    var espera = i === 0 ? 25000 : 20000;   // el primer pedido del día puede tardar: Google arranca
+    return fetchUnaVez(accion, datos, espera).catch(function (e) {
+      i++;
+      if (!e.reintentar || i >= pausas.length || navigator.onLine === false) throw e;
+      if (i >= 2) conectando(true);
+      return new Promise(function (res) { setTimeout(res, pausas[i]); }).then(intento);
+    });
+  }
+  return intento().then(function (t) { conectando(false); return t; }, function (e) { conectando(false); throw e; });
 }
 function llamar(accion, datos, silencioso) {
   if (!silencioso) cargando(true);
@@ -320,8 +345,11 @@ function llamar(accion, datos, silencioso) {
     throw x;
   }, function () {
     if (!silencioso) cargando(false);
-    sinRed(true);
-    var x = new Error('No se pudo conectar. Revisa el internet e inténtalo de nuevo.'); x.red = true;
+    var offline = navigator.onLine === false;
+    sinRed(offline);
+    var x = new Error(offline ? 'Sin conexión a internet. Lo que registre se guarda en el teléfono y se envía al volver la señal.'
+      : 'Google no respondió a tiempo. Inténtelo de nuevo en unos segundos.');
+    x.red = true;
     throw x;
   });
 }
@@ -333,8 +361,9 @@ function ahoraCR() {
   var d = new Date(Date.now() - 6 * 3600000);   // Costa Rica no cambia de horario
   return d.toISOString().slice(0, 19);
 }
-var SIN_RED = false;
+var SIN_RED = false, CONECTANDO = false;
 function sinRed(v) { if (SIN_RED !== v) { SIN_RED = v; pintarCola(); } }
+function conectando(v) { if (CONECTANDO !== v) { CONECTANDO = v; pintarCola(); } }
 
 /* ---------- arranque instantáneo: lo último que se cargó queda guardado en el teléfono ---------- */
 function leerCacheInit() { try { var c = JSON.parse(localStorage.getItem('siamo_init') || 'null'); return c && c.d && c.d.usuario ? c.d : null; } catch (e) { return null; } }
@@ -454,9 +483,9 @@ function regLocal(d) {
 function pintarCola() {
   var b = $('colaBtn'); if (!b) return;
   var pend = 0, mal = 0; COLA.forEach(function (x) { if (x.estado === 'pregunta' || x.estado === 'error') mal++; else pend++; });
-  b.hidden = !pend && !mal && !SIN_RED;
+  b.hidden = !pend && !mal && !SIN_RED && !CONECTANDO;
   b.className = mal ? 'mal' : '';
-  b.textContent = mal ? '⚠ ' + mal + ' por revisar' : pend ? (SIN_RED ? 'Sin señal · ' : '↻ ') + pend + ' por enviar' : 'Sin señal';
+  b.textContent = mal ? '⚠ ' + mal + ' por revisar' : pend ? (SIN_RED ? 'Sin señal · ' : '↻ ') + pend + ' por enviar' : SIN_RED ? 'Sin señal' : 'Conectando…';
   if (S.vista === 'hoy' && $('v-hoy').innerHTML) pintarHoy();
 }
 function verCola() {
@@ -2420,13 +2449,13 @@ $('f_conceptoOtro').addEventListener('input', pintarRecuadro);
 $('escTxt').addEventListener('input', function () { var t = this.value.replace(/\D/g, ''); if (t.length === 13 || (t.length >= 8 && /\s|\n/.test(this.value))) { this.value = t; ACC.escTxt(); } });
 $('escArchivo').addEventListener('change', function () { fotoCodigo(this.files && this.files[0]); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('escaner').hidden) cerrarEscaner(); });
-window.addEventListener('online', function () { sinRed(false); enviarCola(); });
+window.addEventListener('online', function () { sinRed(false); setTimeout(enviarCola, 800); });
 window.addEventListener('offline', function () { sinRed(true); });
 document.addEventListener('visibilitychange', function () {
   if (document.hidden || !S.u) return;
-  enviarCola();
+  setTimeout(enviarCola, 800);
   var ahora = Date.now();   // al volver a la app después de un rato, se actualiza lo guardado
-  if (!S._ultRefresco || ahora - S._ultRefresco > 60000) { S._ultRefresco = ahora; refrescarInit(); if (S.vista === 'hoy') cargarLista(S.lista.fecha); }
+  if (!S._ultRefresco || ahora - S._ultRefresco > 60000) { S._ultRefresco = ahora; setTimeout(function () { refrescarInit(); if (S.vista === 'hoy') cargarLista(S.lista.fecha); }, 800); }
 });
 setInterval(function () { if (COLA.some(function (x) { return x.estado === 'pendiente'; })) enviarCola(); }, 20000);
 // versión de GitHub: se guarda en el teléfono para abrir al instante; avisa cuando hay una versión nueva
