@@ -208,6 +208,22 @@ nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;stroke:cur
 .prog{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--pri);width:0;transition:width .2s}
 .firma{font-size:13px;color:var(--tx2);margin-top:10px;font-style:italic}
 .masmenu button{display:block;width:100%;text-align:left;margin-bottom:8px}
+/* botón para ver la clave que se está escribiendo */
+.clv{position:relative}.clv input{padding-right:92px}
+.ojo{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--chip);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600;color:var(--tx2);cursor:pointer;min-width:74px}
+.plegar{border:1px solid var(--line);border-radius:10px;margin-top:12px}
+.plegar summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:0 12px;cursor:pointer;font-weight:600;font-size:14px;list-style:none;user-select:none}
+.plegar summary small{font-weight:400;color:var(--tx2)}
+.plegar summary::-webkit-details-marker{display:none}
+.plegar summary::after{content:'▾';margin-left:auto;color:var(--tx2);font-size:16px}
+.plegar[open] summary::after{content:'▴'}
+.plegar[open] summary{border-bottom:1px solid var(--line)}
+.plegar .signos{padding:6px 12px 12px}
+nav button{position:relative;min-width:0;white-space:nowrap;overflow:hidden}
+nav .badge{position:absolute;top:4px;left:calc(50% + 5px);min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
+nav .ct{display:none}
+nav.muchos button{font-size:clamp(9.5px,2.6vw,14px)!important;padding-left:0;padding-right:0}
+@media (max-width:560px){nav.muchos .lg{display:none}nav.muchos .ct{display:inline}}
 </style>
 </head>
 <body>
@@ -286,11 +302,10 @@ nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;stroke:cur
     <button data-acc="ir" data-v="agenda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Agenda</button>
     <button data-acc="ir" data-v="pacientes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Pacientes</button>
     <button data-acc="ir" data-v="registrar" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Registrar</button>
-    <button data-acc="ir" data-v="mov"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Movimientos</button>
+    <button data-acc="ir" data-v="mov"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lg">Movimientos</span><span class="ct">Movim.</span></button>
     <button data-acc="ir" data-v="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h3"/></svg>Caja</button>
     <button data-acc="ir" data-v="productos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>Productos</button>
     <button data-acc="ir" data-v="admin" id="navAdmin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Admin</button>
-    <button data-acc="ir" data-v="mas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Más</button>
   </nav>
 </div>
 
@@ -5158,7 +5173,7 @@ function prodsBajos() { return S.prods.filter(function (p) { return p.inventario
 function pintarAlertaInv() {
   var l = prodsBajos(), b = document.querySelector('nav [data-v=productos]');
   var bdg = l.length ? ' <span class="badge" aria-label="' + l.length + ' con inventario bajo">' + l.length + '</span>' : '';
-  [[b, 'Productos'], [document.querySelector('nav [data-v=mas]'), 'Más']].forEach(function (x) { if (x[0]) { var sv = x[0].querySelector('svg'); x[0].innerHTML = (sv ? sv.outerHTML : '') + x[1] + bdg; } });
+  if (b) { var sv = b.querySelector('svg'); b.innerHTML = (sv ? sv.outerHTML : '') + 'Productos' + bdg; }
   var c = $('p_bajo'); if (!c) return;
   c.innerHTML = l.length ? '<div class="card bajo"><h2>Inventario bajo (' + l.length + ')</h2>' + l.map(function (p) {
     return '<div class="reg prod" data-acc="prodVer" data-id="' + esc(p.id) + '"><div class="m"><b>' + esc(p.nombre) + '</b><small>' + (p.proveedor ? esc(p.proveedor) : p.codigo ? 'Código ' + esc(p.codigo) : '') + '</small></div>' +
@@ -5740,8 +5755,7 @@ var irBase = ir;
 ir = function (v) {
   var mia = v === 'agenda' || v === 'pacientes';
   if (S.u) navClinica();
-  if ((mia || v === 'mas') && !vistaNueva()) v = 'registrar', mia = false;
-  if (v === 'mas') return menuMas();
+  if (mia && !vistaNueva()) v = 'registrar', mia = false;
   $('v-agenda').hidden = v !== 'agenda'; $('v-pacientes').hidden = v !== 'pacientes';
   if (!mia) { irBase(v); marcarNav(v); return; }
   S.vista = v; S.prod.res = null;
@@ -5751,16 +5765,10 @@ ir = function (v) {
 };
 function marcarNav(v) {
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) {
-    var on = b.dataset.v === v || (b.dataset.v === 'mov' && (v === 'hoy' || v === 'buscar')) || (b.dataset.v === 'mas' && !b.hidden && (v === 'productos' || v === 'admin'));
+    var on = b.dataset.v === v || (b.dataset.v === 'mov' && (v === 'hoy' || v === 'buscar'));
     b.className = on ? 'on' : '';
   });
 }
-function menuMas() {
-  modal('<h2>Más</h2><div class="masmenu"><button class="sec" data-acc="irMas" data-v="productos">Productos e inventario</button>' +
-    (S.u.rol === 'admin' ? '<button class="sec" data-acc="irMas" data-v="admin">Admin</button>' : '') +
-    '</div><div class="btns"><button class="sec" data-acc="mNo">Cerrar</button></div>');
-}
-
 /* =====================================================================
    AGENDA
    ===================================================================== */
@@ -5826,7 +5834,18 @@ function citaVer(id) {
     '<button class="sec" data-acc="waRecomendar" data-id="' + esc(c.paciente_id) + '" data-v="' + esc(c.id) + '">Enviar recomendaciones</button>' +
     '<button class="sec" data-acc="citaEditar" data-id="' + esc(c.id) + '">Editar o mover</button>' +
     (tel.length >= 10 ? '<a class="sec" style="text-align:center;padding:12px;border-radius:10px;text-decoration:none;border:1px solid var(--line);color:inherit" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msj) + '">Recordatorio por WhatsApp</a>' : '') +
-    '</div><div class="btns"><button class="sec" data-acc="mNo">Cerrar</button></div>');
+    '</div><div class="btns"><button class="sec peligro" data-acc="citaBorrar" data-id="' + esc(c.id) + '">Eliminar cita</button><button class="sec" data-acc="mNo">Cerrar</button></div>');
+}
+function citaBorrar(id) {
+  var c = citaPorId(id); if (!c) return;
+  confirmar('<p>¿Eliminar la cita de <b>' + esc(c.paciente) + '</b> del ' + fechaLarga(c.inicio.slice(0, 10)) + ' a las ' + hhmm(c.inicio) + '?</p>' +
+    '<p class="nota">Se quita de la agenda y no se puede deshacer. Si el paciente canceló, es mejor marcarla como «Cancelada» para que quede el registro.</p>', 'Sí, eliminar').then(function (si) {
+    if (!si) return citaVer(id);
+    clRpc('cita_borrar', { p_id: id }).then(function () {
+      CL.citas = (CL.citas || []).filter(function (x) { return x.id !== id; });
+      cerrar(); toast('Cita eliminada.'); if (S.vista === 'agenda') dibujarAgenda(); else if (CL.exp) recargarExp();
+    }).catch(function (e) { falla(e); citaVer(id); });
+  });
 }
 function citaForm(c, st) {
   c = c || {}; st = st || {};
@@ -5966,8 +5985,12 @@ function notaEditor(n, tipo, citaId) {
   campos(n.tipo).forEach(function (k) {
     h += '<label for="nt_' + k[0] + '">' + k[1] + '</label>' + (k[2] === 't' ? '<input id="nt_' + k[0] + '" type="time" value="' + esc(c[k[0]] || '') + '">' :
       k[2] === 1 ? '<input id="nt_' + k[0] + '" type="text" value="' + esc(c[k[0]] || '') + '">' : '<textarea id="nt_' + k[0] + '" rows="' + k[2] + '">' + esc(c[k[0]] || '') + '</textarea>');
-    if (!qx && k[0] === 'examen') h += '<label>Signos vitales</label><div class="signos">' + SIGNOS.map(function (s) {
-      return '<div><label for="nt_' + s[0] + '">' + s[1] + ' <small>(' + s[2] + ')</small></label><input id="nt_' + s[0] + '" type="text" inputmode="decimal" value="' + esc(c[s[0]] || '') + '"></div>'; }).join('') + '</div>';
+    if (!qx && k[0] === 'examen') {
+      var sgCampo = function (s) { return '<div><label for="nt_' + s[0] + '">' + s[1] + ' <small>(' + s[2] + ')</small></label><input id="nt_' + s[0] + '" type="text" inputmode="decimal" value="' + esc(c[s[0]] || '') + '"></div>'; };
+      var sgFijo = function (s) { return s[0] === 'peso' || s[0] === 'talla'; }, sgOtros = SIGNOS.filter(function (s) { return !sgFijo(s); });
+      h += '<div class="fila" id="nt_pesotalla">' + SIGNOS.filter(sgFijo).map(sgCampo).join('') + '</div>' +
+        '<details class="plegar" id="nt_signos"' + (sgOtros.some(function (s) { return String(c[s[0]] || '').trim(); }) ? ' open' : '') + '><summary>Otros signos vitales <small>(presión, pulso, temperatura…)</small></summary><div class="signos">' + sgOtros.map(sgCampo).join('') + '</div></details>';
+    }
     if (!qx && k[0] === 'plan') h += '<label>Receta de medicamentos</label><div class="receta" id="nt_receta">' + rec.map(recetaFila).join('') + '</div><button class="sec mini" data-acc="notaMed" type="button">+ Agregar medicamento</button>';
   });
   h += '<p class="nota">Puede guardar como borrador y seguir después. Al firmar, la nota ya no se puede cambiar: las correcciones se hacen con una adenda.</p>' +
@@ -5995,7 +6018,7 @@ function notaGuardar(firmar) {
     var d = { id: CL.nota.id, idc: CL.nota.idc, paciente_id: CL.exp.paciente.id, tipo: CL.nota.tipo, cita_id: CL.nota.cita, fecha: fecha, contenido: c, firmar: !!firmar };
     clRpc('nota_guardar', { d: d }).then(function (r) {
       CL.nota.id = r.nota.id; CL.nota.cambiado = false;
-      if (!firmar) { toast('Borrador guardado.'); return; }
+      if (!firmar) { CL.nota.guardada = true; toast('Borrador guardado.'); return; }
       cerrar(); CL.nota = null; toast('Nota firmada.');
       var rec = recargarExp('notas');
       if (d.cita_id) clRpc('cita_estado', { p_id: d.cita_id, p_estado: 'atendida' }, true).then(function (x) { CL.cargadas = ''; if (x.mensajes && x.mensajes.length) Promise.resolve(rec).then(function () { waOfrecer(x.mensajes); }); }, function () {});
@@ -6008,7 +6031,7 @@ function notaGuardar(firmar) {
   });
 }
 function notaEditorReabrir(c, fecha) {   // confirmar() cerró el editor: se vuelve a abrir con lo escrito para enviar desde ahí
-  var st = CL.nota; notaEditor({ id: st.id, tipo: st.tipo, contenido: c, fecha: fecha, cita_id: st.cita }, st.tipo, st.cita); CL.nota.idc = st.idc; CL.nota.id = st.id;
+  var st = CL.nota; notaEditor({ id: st.id, tipo: st.tipo, contenido: c, fecha: fecha, cita_id: st.cita }, st.tipo, st.cita); CL.nota.idc = st.idc; CL.nota.id = st.id; CL.nota.guardada = st.guardada;
 }
 /* ---------- antecedentes y ficha ---------- */
 function radios(id, val, ops, ro) { return '<div class="radios">' + ops.map(function (o) { return '<label><input type="radio" name="' + id + '" value="' + o + '"' + (val === o ? ' checked' : '') + (ro ? ' disabled' : '') + '>' + o + '</label>'; }).join('') + '</div>'; }
@@ -6205,7 +6228,6 @@ function eqGuardar(correo) {
 
 /* ---------- acciones ---------- */
 Object.assign(ACC, {
-  irMas: function (d) { cerrar(); ir(d.v); },
   agMover: function (d) { CL.dia = sumarDias(CL.dia, (CL.modo === 'dia' ? 1 : 7) * +d.v); pintarAgenda(); },
   agHoy: function () { CL.dia = S.hoy; pintarAgenda(); },
   agModo: function (d) { CL.modo = d.v; pintarAgenda(); },
@@ -6215,6 +6237,7 @@ Object.assign(ACC, {
   xpCitaVer: function (d) { var c = CL.exp.citas.filter(function (x) { return x.id === d.id; })[0]; if (c) { CL.citas = (CL.citas || []).filter(function (x) { return x.id !== c.id; }).concat([c]); citaVer(c.id); } },
   citaEditar: function (d) { citaForm(citaPorId(d.id)); },
   citaGuardar: function (d) { citaGuardar(d.id); },
+  citaBorrar: function (d) { citaBorrar(d.id); },
   citaEstado: function (d) {
     clRpc('cita_estado', { p_id: d.id, p_estado: d.v }).then(function (r) {
       CL.citas = (CL.citas || []).map(function (c) { return c.id === d.id ? r.cita : c; });
@@ -6249,9 +6272,11 @@ Object.assign(ACC, {
   notaMed: function () { $('nt_receta').insertAdjacentHTML('beforeend', recetaFila({})); },
   notaGuardar: function (d) { notaGuardar(d.v === '1'); },
   notaCancelar: function () {
-    if (!CL.nota || !CL.nota.cambiado) { CL.nota = null; return cerrar(); }
+    // si se guardó un borrador en esta sesión, al salir la lista de notas se refresca para que aparezca
+    var salir = function () { var g = CL.nota && CL.nota.guardada; CL.nota = null; if (g && CL.exp) recargarExp('notas'); };
+    if (!CL.nota || !CL.nota.cambiado) { cerrar(); return salir(); }
     var c = leerNota(), f = $('nt_fecha').value;
-    confirmar('<p>Hay cambios sin guardar en la nota.</p>', 'Descartar cambios').then(function (si) { if (si) { CL.nota = null; } else { notaEditorReabrir(c, f); CL.nota.cambiado = true; } });
+    confirmar('<p>Hay cambios sin guardar en la nota.</p>', 'Descartar cambios').then(function (si) { if (si) salir(); else { notaEditorReabrir(c, f); CL.nota.cambiado = true; } });
   },
   notaBorrar: function (d) {
     confirmar('<p>¿Borrar este borrador? No se puede recuperar.</p>', 'Borrar').then(function (si) {
@@ -6298,14 +6323,30 @@ Object.assign(ACC, {
 var cerrarBase = cerrar;
 cerrar = function (v) { $('modalC').classList.remove('grande'); return cerrarBase(v); };
 var modalBase = modal;
-modal = function (h) { $('modalC').classList.remove('grande'); return modalBase(h); };
+modal = function (h) { $('modalC').classList.remove('grande'); var r = modalBase(h); ojos($('modalC')); return r; };
+/** Botón «Ver» en cada campo de clave: muestra lo que se está escribiendo en vez de los puntos. */
+function ojos(raiz) {
+  Array.prototype.forEach.call((raiz || document).querySelectorAll('input[type=password]:not([data-ojo])'), function (i) {
+    i.dataset.ojo = '1';
+    var w = document.createElement('div'); w.className = 'clv'; i.parentNode.insertBefore(w, i); w.appendChild(i);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ojo'; b.textContent = 'Ver'; b.setAttribute('aria-label', 'Mostrar la clave');
+    b.addEventListener('click', function () {
+      var ver = i.type === 'password'; i.type = ver ? 'text' : 'password';
+      b.textContent = ver ? 'Ocultar' : 'Ver'; b.setAttribute('aria-label', ver ? 'Ocultar la clave' : 'Mostrar la clave'); i.focus();
+    });
+    w.appendChild(b);
+  });
+}
+ojos(document);
 // el equipo se baja al entrar, para saber si mostrar «Pacientes»
 // La versión nueva (Agenda, Pacientes, Mensajes, IA) se habilita persona por persona; los demás ven la barra de siempre.
 function vistaNueva() { return !!(BD.yo && BD.yo.vista_nueva); }
 function navClinica() {
   var nueva = vistaNueva(), q = function (v) { return document.querySelector('nav [data-v=' + v + ']'); }, yo = CL.equipo ? yoClinico() : { ver: true };
-  q('agenda').hidden = !nueva; q('pacientes').hidden = !nueva || !yo.ver; q('mas').hidden = !nueva;
-  q('productos').hidden = nueva; q('admin').hidden = nueva || S.u.rol !== 'admin';
+  q('agenda').hidden = !nueva; q('pacientes').hidden = !nueva || !yo.ver;
+  q('productos').hidden = false; q('admin').hidden = S.u.rol !== 'admin';
+  // con más de 5 botones, la barra usa letra más pequeña y «Movim.» para que todo quepa sin menú «Más»
+  document.querySelector('nav').classList.toggle('muchos', document.querySelectorAll('nav button:not([hidden])').length > 5);
 }
 function prepararClinica() {
   navClinica();
