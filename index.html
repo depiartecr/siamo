@@ -222,8 +222,6 @@ nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;stroke:cur
 nav button{position:relative;min-width:0;white-space:nowrap;overflow:hidden}
 nav .badge{position:absolute;top:4px;left:calc(50% + 5px);min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px}
 nav .ct{display:none}
-nav.muchos button{font-size:clamp(9.5px,2.6vw,14px)!important;padding-left:0;padding-right:0}
-@media (max-width:560px){nav.muchos .lg{display:none}nav.muchos .ct{display:inline}}
 #nt_visita{margin-bottom:2px}
 #nt_copia{margin:8px 0 0;padding:9px 11px;border-radius:9px;background:var(--chip)}
 .mes{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
@@ -254,6 +252,19 @@ nav.muchos button{font-size:clamp(9.5px,2.6vw,14px)!important;padding-left:0;pad
 .lista .fila{margin-bottom:6px}
 .quitar{min-width:44px;font-size:18px;line-height:1;color:var(--tx2)}
 .nota.mal{color:#b3261e;font-weight:600}
+/* teléfono con muchas secciones: Productos y Admin arriba, 5 botones grandes abajo */
+header .hn{display:none;position:relative;padding:5px 8px;line-height:0;flex:0 0 auto}
+header .hn svg{display:block;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header .hn.on{background:rgba(255,255,255,.24);border-color:#fff}
+header .hn .badge{position:absolute;top:-7px;right:-7px;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:var(--egr);color:#fff;font-size:10.5px;font-weight:700;padding:0 4px;font-style:normal;text-align:center;box-sizing:border-box}
+@media (max-width:700px){
+  body.navtop header{gap:8px;padding-left:12px;padding-right:12px}
+  body.navtop header .hn:not([hidden]){display:inline-block}
+  body.navtop nav [data-v=productos],body.navtop nav [data-v=admin]{display:none}
+  body.navtop nav button{font-size:clamp(11px,3.1vw,13px)!important;padding:8px 2px 10px}
+  body.navtop nav button svg{width:26px;height:26px;margin-bottom:3px}
+}
+@media (max-width:372px){body.navtop nav .lg{display:none}body.navtop nav .ct{display:inline}}
 </style>
 </head>
 <body>
@@ -273,7 +284,7 @@ nav.muchos button{font-size:clamp(9.5px,2.6vw,14px)!important;padding-left:0;pad
 </div>
 
 <div id="app" hidden>
-  <header><b>SIAMO</b><span id="quien"></span><button id="colaBtn" data-acc="verCola" hidden></button><button data-acc="menu" aria-label="Mi cuenta">Mi cuenta</button></header>
+  <header><b>SIAMO</b><span id="quien"></span><button class="hn" data-acc="ir" data-v="productos" aria-label="Productos" title="Productos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><i class="badge" id="hnProdB" hidden></i></button><button class="hn" data-acc="ir" data-v="admin" aria-label="Admin" title="Admin" id="hnAdmin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button><button id="colaBtn" data-acc="verCola" hidden></button><button data-acc="menu" aria-label="Mi cuenta">Mi cuenta</button></header>
   <main>
     <section id="v-registrar">
       <div id="tcCaja"></div>
@@ -5204,6 +5215,7 @@ function pintarAlertaInv() {
   var l = prodsBajos(), b = document.querySelector('nav [data-v=productos]');
   var bdg = l.length ? ' <span class="badge" aria-label="' + l.length + ' con inventario bajo">' + l.length + '</span>' : '';
   if (b) { var sv = b.querySelector('svg'); b.innerHTML = (sv ? sv.outerHTML : '') + 'Productos' + bdg; }
+  var hb = document.getElementById('hnProdB'); if (hb) { hb.textContent = l.length || ''; hb.hidden = !l.length; }
   var c = $('p_bajo'); if (!c) return;
   c.innerHTML = l.length ? '<div class="card bajo"><h2>Inventario bajo (' + l.length + ')</h2>' + l.map(function (p) {
     return '<div class="reg prod" data-acc="prodVer" data-id="' + esc(p.id) + '"><div class="m"><b>' + esc(p.nombre) + '</b><small>' + (p.proveedor ? esc(p.proveedor) : p.codigo ? 'Código ' + esc(p.codigo) : '') + '</small></div>' +
@@ -5794,9 +5806,9 @@ ir = function (v) {
   if (v === 'agenda') pintarAgenda(); else pintarPacientes();
 };
 function marcarNav(v) {
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('nav button, header .hn'), function (b) {
     var on = b.dataset.v === v || (b.dataset.v === 'mov' && (v === 'hoy' || v === 'buscar'));
-    b.className = on ? 'on' : '';
+    if (b.classList.contains('hn')) b.classList.toggle('on', on); else b.className = on ? 'on' : '';
   });
 }
 /* =====================================================================
@@ -6568,8 +6580,10 @@ function navClinica() {
   var nueva = vistaNueva(), q = function (v) { return document.querySelector('nav [data-v=' + v + ']'); }, yo = CL.equipo ? yoClinico() : { ver: true };
   q('agenda').hidden = !nueva; q('pacientes').hidden = !nueva || !yo.ver;
   q('productos').hidden = false; q('admin').hidden = S.u.rol !== 'admin';
-  // con más de 5 botones, la barra usa letra más pequeña y «Movim.» para que todo quepa sin menú «Más»
-  document.querySelector('nav').classList.toggle('muchos', document.querySelectorAll('nav button:not([hidden])').length > 5);
+  // con más de 5 secciones, en el teléfono Productos y Admin pasan arriba (junto a «Mi cuenta») y abajo quedan 5 botones grandes;
+  // en la computadora, que tiene espacio, siguen todos abajo. Lo decide el ancho de la pantalla (CSS, clase «navtop»).
+  document.body.classList.toggle('navtop', document.querySelectorAll('nav button:not([hidden])').length > 5);
+  if ($('hnAdmin')) $('hnAdmin').hidden = S.u.rol !== 'admin';
 }
 function prepararClinica() {
   navClinica();
