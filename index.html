@@ -265,6 +265,9 @@ header .hn .badge{position:absolute;top:-7px;right:-7px;min-width:17px;height:17
   body.navtop nav button svg{width:26px;height:26px;margin-bottom:3px}
 }
 @media (max-width:372px){body.navtop nav .lg{display:none}body.navtop nav .ct{display:inline}}
+.svs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.svs:empty{display:none}
+.svc{display:inline-flex;align-items:center;gap:4px;background:var(--chip);border-radius:16px;padding:5px 4px 5px 12px;font-weight:600;font-size:14px}
+.svc button{border:0;background:none;color:var(--tx2);font-size:18px;line-height:1;min-width:30px;min-height:30px;border-radius:15px;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -5961,7 +5964,8 @@ function citaForm(c, st) {
     '<div class="fila"><div><label for="cf_f">Fecha</label><input id="cf_f" type="date" value="' + f + '"></div><div><label for="cf_h">Hora</label><input id="cf_h" type="time" step="300" value="' + hr + '"></div></div>' +
     '<div class="fila"><div><label for="cf_m">Duración</label><select id="cf_m">' + dur.sort(function (a, b) { return a - b; }).map(function (m) { return '<option value="' + m + '"' + (+m === +min ? ' selected' : '') + '>' + (m < 60 ? m + ' min' : (m / 60) + ' h') + '</option>'; }).join('') + '</select></div>' +
     '<div><label for="cf_p">Atiende</label><select id="cf_p"><option value="">Por asignar</option>' + atiendenLista().map(function (m) { return '<option value="' + esc(m.correo) + '"' + (m.correo === prof ? ' selected' : '') + '>' + esc(m.firma) + '</option>'; }).join('') + '</select></div></div>' +
-    '<label for="cf_s">Servicio</label><input id="cf_s" type="text" list="cf_sl" value="' + esc(st.servicio !== undefined ? st.servicio : (c.servicio || '')) + '" placeholder="Botox, depilación, valoración…"><datalist id="cf_sl">' + (S.cat.conceptos || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
+    '<label for="cf_s">Servicios</label><div class="svs" id="cf_sv">' + serviciosDe(st.servicio !== undefined ? st.servicio : (c.servicio || '')).map(svChip).join('') + '</div>' +
+    '<div class="fila"><input id="cf_s" type="text" list="cf_sl" autocomplete="off" enterkeyhint="done" placeholder="Agregar servicio: Botox, relleno, valoración…"><button type="button" class="sec fijo" data-acc="citaServ">Agregar</button></div><datalist id="cf_sl">' + (S.cat.conceptos || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
     '<label for="cf_n">Nota para la agenda (opcional)</label><input id="cf_n" type="text" value="' + esc(st.notas !== undefined ? st.notas : (c.notas || '')) + '">' +
     '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="citaGuardar" data-id="' + esc(c.id || '') + '">Guardar cita</button></div>');
   var inp = $('cf_pac');
@@ -5969,7 +5973,20 @@ function citaForm(c, st) {
   inp._reabrir = function () { var s = leerCitaForm(); return function (p) { s.pac = p; citaForm(c, s); }; };
   if (!pac) inp.focus();
 }
-function leerCitaForm() { return { pac: CL.citaPac, texto: $('cf_pac').value, fecha: $('cf_f').value, hora: $('cf_h').value, minutos: +$('cf_m').value, profesional: $('cf_p').value, servicio: $('cf_s').value, notas: $('cf_n').value }; }
+/* Una cita puede llevar varios servicios (Botox + relleno de labios). Se guardan en el mismo campo, unidos con « + »:
+   así el buscador, los recordatorios y las recomendaciones (una por cada servicio que coincida) siguen funcionando igual. */
+function serviciosDe(t) { return String(t || '').split(/\s+\+\s+|\s*\+\s*(?=\S)/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean); }
+function svChip(t) { return '<span class="svc" data-s="' + esc(t) + '">' + esc(t) + '<button type="button" data-acc="citaServQuitar" aria-label="Quitar ' + esc(t) + '">×</button></span>'; }
+function citaServAgregar(sinFoco) {
+  var i = $('cf_s'); if (!i) return;
+  serviciosDe(i.value).forEach(function (t) {
+    var ya = Array.prototype.some.call(document.querySelectorAll('#cf_sv .svc'), function (x) { return norm(x.dataset.s) === norm(t); });
+    if (!ya) $('cf_sv').insertAdjacentHTML('beforeend', svChip(t));
+  });
+  i.value = ''; if (!sinFoco) i.focus();
+}
+function citaServicios() { return Array.prototype.map.call(document.querySelectorAll('#cf_sv .svc'), function (x) { return x.dataset.s; }).concat(serviciosDe($('cf_s').value)).filter(function (t, i, l) { return l.map(norm).indexOf(norm(t)) === i; }).join(' + '); }
+function leerCitaForm() { return { pac: CL.citaPac, texto: $('cf_pac').value, fecha: $('cf_f').value, hora: $('cf_h').value, minutos: +$('cf_m').value, profesional: $('cf_p').value, servicio: citaServicios(), notas: $('cf_n').value }; }
 function citaGuardar(id, sinChoque) {
   var s = leerCitaForm(), p = s.pac || pacExiste(s.texto, '');
   if (!p) { S.crear = { texto: s.texto, inp: $('cf_pac'), alElegir: null }; return toast(s.texto ? 'Ese paciente no está en la lista. Toque «Crear paciente» debajo del nombre.' : 'Elija el paciente.', true); }
@@ -6463,6 +6480,8 @@ Object.assign(ACC, {
   xpCitaVer: function (d) { var c = CL.exp.citas.filter(function (x) { return x.id === d.id; })[0]; if (c) { CL.citas = (CL.citas || []).filter(function (x) { return x.id !== c.id; }).concat([c]); citaVer(c.id); } },
   citaEditar: function (d) { citaForm(citaPorId(d.id)); },
   citaGuardar: function (d) { citaGuardar(d.id); },
+  citaServ: function () { citaServAgregar(); },
+  citaServQuitar: function (d, b) { var c = b.closest('.svc'); if (c) c.parentNode.removeChild(c); },
   citaBorrar: function (d) { citaBorrar(d.id); },
   citaEstado: function (d) {
     clRpc('cita_estado', { p_id: d.id, p_estado: d.v }).then(function (r) {
@@ -6476,7 +6495,9 @@ Object.assign(ACC, {
     var c = citaPorId(d.id); if (!c) return; cerrar();
     var p = pacPorId(c.paciente_id) || { id: c.paciente_id, nombre: c.paciente, cedula: c.cedula };
     ir('registrar'); elegirPacForm(p);
-    if (c.servicio && S.cat.conceptos.indexOf(c.servicio) >= 0) $('f_concepto').value = c.servicio;
+    var sv = serviciosDe(c.servicio), enLista = sv.filter(function (x) { return S.cat.conceptos.indexOf(x) >= 0; });
+    if (enLista.length) $('f_concepto').value = enLista[0];
+    if (sv.length > 1) toast('Esta cita tiene ' + sv.length + ' servicios (' + sv.join(', ') + '). Registre el cobro de cada uno.');
     var m = miembro(c.profesional), per = m ? S.cat.personal.filter(function (x) { return norm(m.nombre).indexOf(norm(x)) === 0 || norm(x).indexOf(norm(m.nombre.split(' ')[0])) === 0; })[0] : '';
     if (per) $('f_personal').value = per;
     $('f_monto').focus();
@@ -6605,7 +6626,13 @@ document.addEventListener('change', function (e) {
   else if (CL.tab === 'ficha') fichaGuardar();
 });
 document.addEventListener('keydown', function (e) {   // Enter en «Agregar…» mete el elemento a la lista
-  var t = e.target; if (e.key === 'Enter' && t && t.dataset && t.dataset.lista) { e.preventDefault(); antAgregar(t.dataset.lista); }
+  var t = e.target; if (e.key !== 'Enter' || !t) return;
+  if (t.dataset && t.dataset.lista) { e.preventDefault(); antAgregar(t.dataset.lista); }
+  else if (t.id === 'cf_s' && t.value.trim()) { e.preventDefault(); citaServAgregar(); }
+});
+document.addEventListener('input', function (e) {   // al escoger un servicio de la lista sugerida entra de una vez
+  var t = e.target; if (!t || t.id !== 'cf_s') return;
+  if ((S.cat.conceptos || []).indexOf(t.value) >= 0 && (e.inputType === 'insertReplacementText' || !e.inputType)) citaServAgregar();
 });
 // tocar fuera del editor de la nota equivale a «Cerrar»: termina de guardar y refresca la lista (antes se perdía lo escrito)
 document.addEventListener('click', function (e) {
