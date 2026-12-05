@@ -2995,7 +2995,7 @@ function regCliente(id) { bdHojas(); try { return SIAMO_SRV.f.paraCliente_(SIAMO
 function pacCliente(id) { bdHojas(); var p = null; SIAMO_SRV.f.leerPacientes_().forEach(function (x) { if (x.id === id) p = x; }); return p ? SIAMO_SRV.f.pacCliente_(p) : null; }
 function prodCliente(id) { bdHojas(); var p = null; SIAMO_SRV.f.leerProductos_().forEach(function (x) { if (x.id === id) p = x; }); return p ? SIAMO_SRV.f.prodCliente_(p) : null; }
 function pacientesCliente() { bdHojas(); return { pacientes: SIAMO_SRV.f.leerPacientes_().map(SIAMO_SRV.f.pacCliente_) }; }
-function cajaCliente(e) { if (e && e.iniciada === false) e.sugerido = SIAMO_SRV.CAJA_SUGERIDA; return e; }
+function cajaCliente(e) { return e; }   // al iniciar la caja no se sugiere ningún monto: se cuenta el efectivo y se escribe
 function usuariosCliente() { return (BD.t.perfiles || []).slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }).map(function (p) { return { correo: p.correo, nombre: p.nombre, rol: p.rol, activo: p.activo, tieneClave: true }; }); }
 function noDisponible(que) { return function () { throw new Error(que + ' todavía no está disponible en esta versión. Avise si lo necesita.'); }; }
 function escribe(fn, args, despues) { return enFila(function () { return sbRpc(fn, args); }).then(recibir).then(despues || function (r) { return r; }); }
