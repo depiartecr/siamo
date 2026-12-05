@@ -148,6 +148,66 @@ nav button{font-size:clamp(12px,3.3vw,16px)}
 #escaner.sinvid .marco{display:none}
 #escaner .escAyuda{background:#1d1d1d;border:1px solid #444;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;max-height:38vh;overflow:auto}
 #escaner .escAyuda b{color:#ffd27a}#escaner .escAyuda ol{margin:6px 0 0;padding-left:20px}
+/* ---------- Agenda y expediente ---------- */
+nav button{padding:9px 2px 11px;font-size:clamp(10.5px,2.9vw,14px)!important;line-height:1.15}
+nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.agbar{position:sticky;top:52px;z-index:3;background:var(--bg);padding:4px 0 6px;margin:-4px 0 6px}
+.agfecha{text-align:center;font-weight:700;font-size:15px}
+.agdia{font-size:13px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.04em;margin:16px 2px 6px}
+.agdia.hoy{color:var(--pri)}
+.cita{display:flex;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 0;margin-bottom:8px;cursor:pointer;box-shadow:var(--sh)}
+.cita .cb{flex:0 0 5px;border-radius:0 4px 4px 0;background:var(--tx2)}
+.cita .cx{flex:1;min-width:0}
+.cita .ch{font-size:13px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.cita .cn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cita .cp{font-size:13px;color:var(--tx2)}
+.cita.e-cancelada,.cita.e-no_vino{opacity:.55}.cita.e-cancelada .cn{text-decoration:line-through}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;background:var(--chip);color:var(--tx2);vertical-align:1px}
+.pill.e-confirmada{background:var(--okbg);color:var(--ing)}.pill.e-llego{background:#e3eefc;color:#1b5fb0}.pill.e-atendida{background:var(--pri);color:var(--pritx)}
+.pill.e-no_vino,.pill.e-cancelada{background:var(--warnbg);color:var(--warn)}.pill.bor{background:var(--warnbg);color:var(--warn)}
+@media (prefers-color-scheme:dark){.pill.e-llego{background:#16304d;color:#8cc2ff}}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:0}
+.vacio{text-align:center;color:var(--tx2);padding:28px 10px}
+.xphead{display:flex;gap:12px;align-items:flex-start}
+.xphead .av{flex:0 0 48px;height:48px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pri);font-size:18px}
+.xphead h2{margin:0 0 2px}
+.xphead .dt{font-size:13px;color:var(--tx2)}
+.xptabs{display:flex;gap:4px;overflow-x:auto;margin:12px -14px 12px;padding:0 14px;scrollbar-width:none}
+.xptabs::-webkit-scrollbar{display:none}
+.xptabs button{flex:0 0 auto;border:0;background:none;border-bottom:3px solid transparent;padding:9px 10px;font-weight:600;color:var(--tx2);cursor:pointer}
+.xptabs button.on{color:var(--pri);border-bottom-color:var(--pri)}
+.alerg{background:#fde8e6;color:#a1261d;border-radius:10px;padding:8px 12px;font-weight:600;font-size:14px;margin:8px 0 0}
+@media (prefers-color-scheme:dark){.alerg{background:#3d1714;color:#ffb3ab}}
+.nt{border-left:4px solid var(--pri);}
+.nt.qx{border-left-color:#8e44ad}.nt.bor{border-left-color:var(--warn)}
+.nt h3{font-size:15px;margin:0}
+.nt .meta{font-size:13px;color:var(--tx2);margin:2px 0 8px}
+.nt dl{margin:0}.nt dt{font-size:12px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em;margin-top:8px}
+.nt dd{margin:2px 0 0;white-space:pre-wrap;word-wrap:break-word}
+.adenda{margin-top:10px;background:var(--chip);border-radius:10px;padding:8px 10px;font-size:14px}
+.adenda .meta{margin:0 0 4px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.galeria button{position:relative;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--chip);aspect-ratio:1;cursor:pointer}
+.galeria img{width:100%;height:100%;object-fit:cover;display:block}
+.galeria small{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:11px;padding:10px 6px 4px;text-align:left}
+.doc{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.doc:last-child{border-bottom:0}
+.doc .ic{flex:0 0 38px;height:38px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--tx2)}
+.doc .dx{flex:1;min-width:0}.doc .dx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.doc .dx small{color:var(--tx2);font-size:12px}
+.visor img{max-width:100%;max-height:62vh;display:block;margin:0 auto;border-radius:8px}
+.signos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.signos label{margin-top:4px}
+.receta .fila{margin-bottom:6px}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;color:var(--tx);background:var(--chip);border-radius:20px;padding:6px 12px;cursor:pointer}
+.radios input{width:auto;min-height:0;margin:0}
+.antrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.antrow>b{font-size:14px}
+#modalC.grande{max-width:760px;max-height:96vh}
+.prog{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:var(--pri);width:0;transition:width .2s}
+.firma{font-size:13px;color:var(--tx2);margin-top:10px;font-style:italic}
+.masmenu button{display:block;width:100%;text-align:left;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -219,13 +279,18 @@ nav button{font-size:clamp(12px,3.3vw,16px)}
     <section id="v-caja" hidden></section>
     <section id="v-productos" hidden></section>
     <section id="v-admin" hidden></section>
+    <section id="v-agenda" hidden></section>
+    <section id="v-pacientes" hidden></section>
   </main>
   <nav>
-    <button data-acc="ir" data-v="registrar" class="on">Registrar</button>
-    <button data-acc="ir" data-v="mov">Movimientos</button>
-    <button data-acc="ir" data-v="caja">Caja</button>
-    <button data-acc="ir" data-v="productos">Productos</button>
-    <button data-acc="ir" data-v="admin" id="navAdmin" hidden>Admin</button>
+    <button data-acc="ir" data-v="agenda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Agenda</button>
+    <button data-acc="ir" data-v="pacientes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Pacientes</button>
+    <button data-acc="ir" data-v="registrar" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Registrar</button>
+    <button data-acc="ir" data-v="mov"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Movimientos</button>
+    <button data-acc="ir" data-v="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18M7 15h3"/></svg>Caja</button>
+    <button data-acc="ir" data-v="productos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>Productos</button>
+    <button data-acc="ir" data-v="admin" id="navAdmin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Admin</button>
+    <button data-acc="ir" data-v="mas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Más</button>
   </nav>
 </div>
 
@@ -3030,6 +3095,9 @@ var ACCIONES_SB = {
   reabrirMes: function (d) { return escribe('mes_cambiar', { p_mes: d.mes, p_estado: 'Abierto' }, function () { return yLuegoSync().then(function () { bdHojas(); return SIAMO_SRV.f.estadoMes_(d.mes); }); }); },
   // ----- pacientes -----
   guardarPaciente: function (d) { return escribe('paciente_guardar', { d: d }, function () { return yLuegoSync().then(pacientesCliente); }); },
+  crearPaciente: function (d) { return escribe('paciente_crear', { d: d }, function (r) {   // cualquier usuario activo; queda guardado en el teléfono al instante
+    var x = pacientesCliente(), id = r && r.paciente && r.paciente.id;
+    x.paciente = x.pacientes.filter(function (p) { return p.id === id; })[0] || r.paciente; return x; }); },
   fusionarPacientes: function (d) { return escribe('pacientes_fusionar', { p_conservar: d.conservar, p_eliminar: d.eliminar }, function () { return yLuegoSync().then(pacientesCliente); }); },
   // ----- productos -----
   productoGuardar: function (d) { var x = {}; Object.keys(d).forEach(function (k) { if (k !== '_idc') x[k] = d[k]; }); if (!x.id) x.idNuevo = d._idc || GAS.uuid();
@@ -3240,7 +3308,7 @@ function guardarCacheInit(d) { try { localStorage.setItem('siamo2_init', JSON.st
 function borrarCacheInit() { try { localStorage.removeItem('siamo2_init'); localStorage.removeItem('siamo2_lista'); } catch (e) {} }
 function aplicarInit(d) {
   S.debeCambiar = !!d.cambiarClave;
-  S.u = d.usuario; S.cat = d.catalogos; S.ultimoRespaldo = d.ultimoRespaldo; S.correoRec = d.correoRecordatorios; S.pacs = d.pacientes; S.tcs = d.tcs;
+  S.u = d.usuario; setTimeout(function () { if (typeof prepararClinica === "function") prepararClinica(); }, 0); S.cat = d.catalogos; S.ultimoRespaldo = d.ultimoRespaldo; S.correoRec = d.correoRecordatorios; S.pacs = d.pacientes; S.tcs = d.tcs;
   S.prods = prodsConCola(d.productos || []); S.escanerUrl = d.escanerUrl || ''; S.appUrl = d.appUrl || ''; S.adm.pend = d.pendientesTC;
   $('quien').textContent = S.u.nombre + (S.u.rol === 'admin' ? ' · admin' : '');
   $('navAdmin').hidden = S.u.rol !== 'admin';
@@ -3812,6 +3880,11 @@ function preguntarParecido(d) {
 function guardar() {
   var d = leerForm(), f = faltante(d), extras = S.editId ? [] : leerLineas(d);
   if (f) return toast((extras.length ? 'Línea 1: ' : '') + f, true);
+  if (d.tipo === 'I' && !(S.editId && S.editOrig && norm(S.editOrig.paciente) === norm(d.paciente) && cedN(S.editOrig.cedula) === cedN(d.cedula))) {
+    var pe = pacExiste(d.paciente, d.cedula);
+    if (!pe) return noRegistrado(d.paciente, $('f_paciente'), elegirPacForm);
+    d.paciente = pe.nombre; if (!d.cedula) d.cedula = pe.cedula || '';
+  }
   for (var i = 0; i < extras.length; i++) {
     var x = extras[i];
     if (!x.metodo) return toast('Línea ' + (i + 2) + ': elige el método de pago.', true);
@@ -3977,7 +4050,10 @@ function sugerir(inp, caja, alElegir, porCedula, avisoNuevo, alEscribir) {
       l = pc.concat(l).filter(function (p) { if (ids[p.id]) return false; ids[p.id] = 1; return true; }).slice(0, 8);
     }
     var h = l.map(function (p) { return '<button type="button" class="sg" data-pid="' + esc(p.id) + '">' + nombrePac(p) + '<small>' + esc(detallePac(p)) + '</small></button>'; }).join('');
-    if (!l.length && avisoNuevo && norm(inp.value).length >= 3) h = '<div class="sgn">Paciente nuevo: se guardará al registrar el pago.</div>';
+    if (!l.length && avisoNuevo && norm(inp.value).length >= 3) {
+      S.crear = { texto: inp.value, inp: inp, alElegir: alElegir };
+      h = '<div class="sgn">No está en la lista de pacientes.<button type="button" class="sec" data-acc="pacCrear" style="display:block;margin-top:8px;width:100%">Crear paciente</button></div>';
+    }
     caja.innerHTML = h; caja.hidden = !h;
   });
   caja.addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -3987,6 +4063,34 @@ function sugerir(inp, caja, alElegir, porCedula, avisoNuevo, alEscribir) {
     caja.hidden = true; if (p) alElegir(p);
   });
   inp.addEventListener('blur', function () { setTimeout(function () { caja.hidden = true; }, 250); });
+}
+/* ---------- solo se cobra a pacientes que ya están en la lista ---------- */
+var LETRAS_NO = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñÀÈÌÒÙàèìòùÂÊÎÔÛâêîôûÄËÏÖäëïöÇç' \-]/g;
+function cedN(s) { return String(s || '').replace(/[^0-9a-zA-Z]/g, '').toUpperCase(); }
+function pacExiste(nombre, cedula) {
+  var c = cedN(cedula), n = norm(nombre), l = S.pacs.filter(function (p) { return String(p.id).indexOf('nuevo-') !== 0; });
+  return (c && l.filter(function (p) { return cedN(p.cedula) === c; })[0]) ||
+    l.filter(function (p) { return norm(p.nombre) === n && (!c || !cedN(p.cedula) || cedN(p.cedula) === c); })[0] || null;
+}
+function pacCrearAbrir() {
+  var c = S.crear || {}, t = String(c.texto || '').replace(/\s+/g, ' ').trim(), inp = c.inp, luego = c.alElegir;
+  if (inp && inp.id === 'pv_pac') {   // venta de producto: al crear el paciente se vuelve a abrir la venta como estaba
+    var ok = document.querySelector('[data-acc="pvOk"]'), pid = ok ? ok.dataset.id : '', n = $('pv_n') ? $('pv_n').value : '1',
+      met = $('pv_met') ? $('pv_met').value : '', per = $('pv_per') ? $('pv_per').value : '';
+    luego = function (p) {
+      prodVendido(pid); $('pv_n').value = n; if ($('pv_met')) $('pv_met').value = met; if ($('pv_per') && per) $('pv_per').value = per;
+      $('pv_pac').value = p.nombre; S.prod.vpac = p; $('pv_n').dispatchEvent(new Event('input'));
+    };
+  }
+  if (inp && typeof inp._reabrir === 'function') { var reab = inp._reabrir(); luego = function (p) { reab(p); }; }   // formularios que se vuelven a abrir como estaban (agenda)
+  S.crearLuego = luego || null;
+  var conNum = /\d/.test(t);
+  pacEditar('', { nombre: conNum ? '' : t.replace(LETRAS_NO, ''), cedula: conNum ? t : '' });
+}
+function noRegistrado(texto, inp, alElegir) {
+  S.crear = { texto: texto, inp: inp, alElegir: alElegir };
+  return confirmar('<p><b>' + esc(texto) + '</b> no está en la lista de pacientes.</p><p>Solo se pueden registrar pagos de pacientes que ya existen. Créelo primero (un momento) y luego guarde el pago.</p>', 'Crear paciente')
+    .then(function (si) { if (si) pacCrearAbrir(); });
 }
 function elegirPacForm(p) {
   $('f_paciente').value = p.nombre; $('f_cedula').value = p.cedula || ''; $('f_sobre').value = p.sobrenombre || '';
@@ -4756,15 +4860,31 @@ function listaPacAdmin(l) {
       '<div class="v"><div class="acc"><button class="mini" data-acc="pacEditar" data-id="' + esc(p.id) + '">Editar</button><button class="mini" data-acc="pacFusionar" data-id="' + esc(p.id) + '">Fusionar</button></div></div></div>';
   }).join('') + (l.length > 40 ? '<p class="nota">Mostrando 40 de ' + l.length + '. Escribe para buscar.</p>' : '');
 }
-function pacEditar(id) {
-  var p = S.pacs.filter(function (x) { return x.id === id; })[0] || { id: '', nombre: '', cedula: '', telefono: '', sobrenombre: '' };
-  modal('<h2>' + (p.id ? 'Editar paciente' : 'Nuevo paciente') + '</h2><label for="p_n">Nombre completo</label><input id="p_n" type="text" value="' + esc(p.nombre) + '">' +
+function pacEditar(id, pref) {
+  pref = pref || {};
+  var p = S.pacs.filter(function (x) { return x.id === id; })[0] || { id: '', nombre: pref.nombre || '', cedula: pref.cedula || '', telefono: '', sobrenombre: '' };
+  modal('<h2>' + (p.id ? 'Editar paciente' : 'Nuevo paciente') + '</h2><label for="p_n">Nombre completo (solo letras)</label><input id="p_n" type="text" autocapitalize="words" autocomplete="off" value="' + esc(p.nombre) + '">' +
     '<label for="p_s">Sobrenombre (opcional)</label><input id="p_s" type="text" autocapitalize="words" placeholder="Ej. Willy. Si son varios: Willy, Memo" value="' + esc(p.sobrenombre || '') + '">' +
     '<label for="p_c">Cédula o pasaporte (opcional)</label><input id="p_c" type="text" value="' + esc(p.cedula) + '"><label for="p_t">Teléfono (opcional)</label><input id="p_t" type="text" value="' + esc(p.telefono) + '">' +
     (p.id ? '<p class="nota">Si cambias el nombre, también se actualiza en sus pagos anteriores.</p>' : '') +
     '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="pacGuardar" data-id="' + esc(p.id) + '">Guardar</button></div>');
+  $('p_n').addEventListener('input', function () {   // solo letras: los números y símbolos no se escriben
+    var v = this.value.replace(/[’`´]/g, "'"), l = v.replace(LETRAS_NO, '');
+    if (l !== v) { this.value = l; toast('El nombre solo puede tener letras.', true); }
+  });
+  if (!p.id) $(p.nombre ? 'p_c' : 'p_n').focus();
 }
 function pacGuardar(id) {
+  var nom = $('p_n').value.replace(/\s+/g, ' ').trim();
+  if (!nom) return toast('Escriba el nombre del paciente.', true);
+  if ((!id || (S.pacs.filter(function (x) { return x.id === id; })[0] || {}).nombre !== nom) && (nom.replace(LETRAS_NO, '') !== nom || nom.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñÀÈÌÒÙàèìòùÂÊÎÔÛâêîôûÄËÏÖäëïöÇç]/g, '').length < 2)) {
+    return toast('El nombre solo puede tener letras y espacios.', true);
+  }
+  if (!id) return llamar('crearPaciente', { nombre: nom, sobrenombre: $('p_s').value, cedula: $('p_c').value, telefono: $('p_t').value }).then(function (d) {
+    S.pacs = d.pacientes; cerrar(); toast('Paciente creado.');
+    var f = S.crearLuego; S.crearLuego = null;
+    if (f) f(d.paciente); else if (S.vista === 'admin') pintarAdmin();
+  }).catch(falla);
   llamar('guardarPaciente', { id: id, nombre: $('p_n').value, sobrenombre: $('p_s').value, cedula: $('p_c').value, telefono: $('p_t').value }).then(function (d) { S.pacs = d.pacientes; cerrar(); toast('Paciente guardado.'); pintarAdmin(); }).catch(falla);
 }
 function pacFusionar(id) {
@@ -5037,7 +5157,8 @@ function buscarCodigo(cod) {
 function prodsBajos() { return S.prods.filter(function (p) { return p.inventario !== '' && p.inventario <= 1; }).sort(function (a, b) { return a.inventario - b.inventario || a.nombre.localeCompare(b.nombre, 'es'); }); }
 function pintarAlertaInv() {
   var l = prodsBajos(), b = document.querySelector('nav [data-v=productos]');
-  if (b) b.innerHTML = 'Productos' + (l.length ? ' <span class="badge" aria-label="' + l.length + ' con inventario bajo">' + l.length + '</span>' : '');
+  var bdg = l.length ? ' <span class="badge" aria-label="' + l.length + ' con inventario bajo">' + l.length + '</span>' : '';
+  [[b, 'Productos'], [document.querySelector('nav [data-v=mas]'), 'Más']].forEach(function (x) { if (x[0]) { var sv = x[0].querySelector('svg'); x[0].innerHTML = (sv ? sv.outerHTML : '') + x[1] + bdg; } });
   var c = $('p_bajo'); if (!c) return;
   c.innerHTML = l.length ? '<div class="card bajo"><h2>Inventario bajo (' + l.length + ')</h2>' + l.map(function (p) {
     return '<div class="reg prod" data-acc="prodVer" data-id="' + esc(p.id) + '"><div class="m"><b>' + esc(p.nombre) + '</b><small>' + (p.proveedor ? esc(p.proveedor) : p.codigo ? 'Código ' + esc(p.codigo) : '') + '</small></div>' +
@@ -5125,6 +5246,9 @@ function prodVendidoOk(id, aunque, dupOk) {
   if (!(v.n >= 1)) return toast('Escriba cuántas unidades (1 o más).', true);
   if (!p.consignacion) {
     if (!v.pac) return toast('Escriba a qué paciente se le vendió.', true);
+    var pv = pacExiste(v.pac, v.ced);
+    if (!pv) { $('pv_pac').focus(); $('pv_pac').dispatchEvent(new Event('input')); return toast('Ese paciente no está en la lista. Toque «Crear paciente» debajo del nombre.', true); }
+    v.pac = pv.nombre; v.ced = v.ced || pv.cedula || '';
     if (!v.met) return toast('Elija el método de pago.', true);
     if (p.moneda === 'Dólares' && !tcPara(S.hoy)) return toast('Primero ingrese el tipo de cambio de hoy (pestaña Registrar).', true);
   }
@@ -5440,7 +5564,7 @@ var ACC = {
   abonoDlg: function (d) { abonoDlg(d.id, d.v); }, abonoOk: function (d) { abonoOk(d.id, d.v); }, abonoAnular: function (d) { abonoAnular(d.id); },
   gfEditar: function (d) { gfEditarDlg(d.id); }, gfGuardar: function (d) { gfGuardar(d.id); }, gfEliminar: function (d) { gfEliminar(d.id); }, gfPagarOk: function (d) { gfPagarOk(d.id); },
   pacFiltro: function (d) { S.adm.filtro = d.v; pintarAdmin(); }, pacNuevo: function () { pacEditar(''); }, pacEditar: function (d) { pacEditar(d.id); },
-  pacGuardar: function (d) { pacGuardar(d.id); }, pacFusionar: function (d) { pacFusionar(d.id); },
+  pacGuardar: function (d) { pacGuardar(d.id); }, pacCrear: function () { pacCrearAbrir(); }, pacFusionar: function (d) { pacFusionar(d.id); },
   impPac: function () { $('a_archPac').click(); }, impPacOk: impPacOk, impReg: function () { $('a_archReg').click(); }, impRegOk: impRegOk,
   usuCargar: usuCargar, usuEditar: function (d) { usuEditar(d.id); }, usuGuardar: usuGuardar, usuEliminar: function (d) { usuEliminar(d.id); },
   escanear: escanearPrincipal,
@@ -5552,6 +5676,799 @@ $('f_login').addEventListener('submit', function (e) { e.preventDefault(); entra
   guardarToken(t);   // renueva las dos copias
   iniciar().catch(function () { $('login').hidden = false; });
 })();
+</script>
+<script>
+/* =====================================================================
+   SIAMO · Agenda y expediente clínico
+   Nada de lo clínico se guarda en el teléfono: se pide al servidor cada vez (y queda anotado quién lo abrió).
+   La agenda tampoco se guarda: se consulta por semana.
+   ===================================================================== */
+var CL = { equipo: null, dia: null, modo: 'dia', filtro: '*', citas: [], cargadas: '', exp: null, tab: 'resumen', cat: 'todas', urls: {}, recientes: [], nota: null };
+var DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], DIAS_L = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+var ESTADOS = { agendada: 'Agendada', confirmada: 'Confirmada', llego: 'Llegó', atendida: 'Atendida', no_vino: 'No vino', cancelada: 'Cancelada' };
+var CATS = { consentimiento: 'Consentimientos', foto: 'Fotos', examen: 'Exámenes', otro: 'Otros' };
+var CAT1 = { consentimiento: 'Consentimiento informado', foto: 'Foto', examen: 'Examen', otro: 'Otro' };
+var PERFILES = { cirujano: 'Cirujano', medico: 'Médico', asistente_clinica: 'Asistente clínica', asistente_admin: 'Asistente administrativa', sin_acceso: 'Sin acceso al expediente' };
+var COLORES = ['#0f6e6e', '#8e44ad', '#c0392b', '#27ae60', '#d35400', '#2c7be5', '#b7950b', '#e84393'];
+var C_CONSULTA = [['motivo', 'Motivo de consulta', 2], ['padecimiento', 'Padecimiento actual', 3], ['examen', 'Examen físico', 3], ['diagnostico', 'Impresión diagnóstica', 2],
+  ['cie10', 'CIE-10 (código o nombre)', 1], ['plan', 'Plan de manejo / tratamiento', 4], ['indicaciones', 'Indicaciones al paciente', 3], ['observaciones', 'Observaciones', 2]];
+var C_QX = [['dx_pre', 'Diagnóstico preoperatorio', 2], ['dx_post', 'Diagnóstico postoperatorio', 2], ['procedimiento', 'Procedimiento realizado', 2], ['cirujano', 'Cirujano', 1],
+  ['ayudantes', 'Ayudante(s)', 1], ['anestesiologo', 'Anestesiólogo(a)', 1], ['anestesia', 'Tipo de anestesia', 1], ['hora_inicio', 'Hora de inicio', 't'], ['hora_fin', 'Hora de fin', 't'],
+  ['descripcion', 'Descripción de la técnica', 6], ['hallazgos', 'Hallazgos', 3], ['materiales', 'Materiales e implantes (marca y lote)', 2], ['sangrado', 'Sangrado estimado', 1],
+  ['complicaciones', 'Complicaciones', 2], ['muestras', 'Muestras / patología', 1], ['estado_salida', 'Condición del paciente al salir', 1], ['indicaciones', 'Indicaciones postoperatorias', 4]];
+var SIGNOS = [['pa_s', 'PA sistólica', 'mmHg'], ['pa_d', 'PA diastólica', 'mmHg'], ['fc', 'FC', 'lpm'], ['fr', 'FR', 'rpm'], ['temp', 'T', '°C'], ['spo2', 'SpO2', '%'], ['glucosa', 'Glucosa', 'mg/dl'], ['peso', 'Peso', 'kg'], ['talla', 'Talla', 'cm']];
+
+function clRpc(fn, args, silencioso) {
+  if (!silencioso) cargando(true);
+  return sbRpc(fn, args || {}).then(function (r) { if (!silencioso) cargando(false); return r; }, function (e) { if (!silencioso) cargando(false); throw e; });
+}
+function clEquipo(forzar) {
+  if (CL.equipo && !forzar) return Promise.resolve(CL.equipo);
+  return clRpc('equipo_clinico', {}, true).then(function (l) { CL.equipo = l; return l; });
+}
+function miembro(correo) { return (CL.equipo || []).filter(function (x) { return x.correo === correo; })[0] || null; }
+function firmaDe(correo) { var m = miembro(correo); return m ? m.firma : (correo ? quien(correo) : 'Por asignar'); }
+function colorDe(correo) {
+  if (!correo) return '#9aa5ae';
+  var m = miembro(correo); if (m && m.color) return m.color;
+  var i = (CL.equipo || []).map(function (x) { return x.correo; }).indexOf(correo);
+  return COLORES[(i < 0 ? 0 : i) % COLORES.length];
+}
+function yoClinico() { var m = miembro(S.u.correo) || {}; return { ver: S.u.rol === 'admin' || (m.perfil && m.perfil !== 'sin_acceso'), notas: !!m.notas, quirurgica: !!m.quirurgica, admin: S.u.rol === 'admin' }; }
+function atiendenLista() { return (CL.equipo || []).filter(function (x) { return x.admin || (x.perfil !== 'sin_acceso' && x.perfil !== 'asistente_admin'); }); }   // las asistentes administrativas no atienden pacientes
+function hhmm(t) { return String(t || '').slice(11, 16); }
+function aMin(t) { return +t.slice(11, 13) * 60 + +t.slice(14, 16); }
+function masMin(t, m) { var d = new Date(t.slice(0, 10) + 'T' + t.slice(11, 16) + ':00'); d.setMinutes(d.getMinutes() + m); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function fechaLarga(f) { var d = new Date(f + 'T12:00:00'); return DIAS[d.getDay()] + ' ' + d.getDate() + ' ' + MESES[d.getMonth()] + ' ' + d.getFullYear(); }
+function fechaDia(f) { var d = new Date(f + 'T12:00:00'); return DIAS_L[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()]; }
+function lunes(f) { var d = new Date(f + 'T12:00:00'), k = (d.getDay() + 6) % 7; return sumarDias(f, -k); }
+function ahoraHM() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function edad(f) {
+  if (!f) return '';
+  var n = new Date(f + 'T12:00:00'), h = new Date(S.hoy + 'T12:00:00'), a = h.getFullYear() - n.getFullYear();
+  if (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate())) a--;
+  return a + ' años';
+}
+function pacPorId(id) { return S.pacs.filter(function (p) { return p.id === id; })[0] || null; }
+function iniciales(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
+function nombreArchivo(n) { return String(n || 'archivo').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^0-9A-Za-z._-]+/g, '-').replace(/^-+|-+$/g, '').slice(-80) || 'archivo'; }
+function abrirPestana() { try { return window.open('', '_blank'); } catch (e) { return null; } }
+
+/* ---------- navegación: Agenda y Pacientes son vistas nuevas ---------- */
+var irBase = ir;
+ir = function (v) {
+  var mia = v === 'agenda' || v === 'pacientes';
+  if (S.u) navClinica();
+  if ((mia || v === 'mas') && !vistaNueva()) v = 'registrar', mia = false;
+  if (v === 'mas') return menuMas();
+  $('v-agenda').hidden = v !== 'agenda'; $('v-pacientes').hidden = v !== 'pacientes';
+  if (!mia) { irBase(v); marcarNav(v); return; }
+  S.vista = v; S.prod.res = null;
+  ['registrar', 'hoy', 'buscar', 'caja', 'productos', 'admin'].forEach(function (x) { $('v-' + x).hidden = true; });
+  $('selloVista').dataset.s = ''; pintarSello(); marcarNav(v); window.scrollTo(0, 0);
+  if (v === 'agenda') pintarAgenda(); else pintarPacientes();
+};
+function marcarNav(v) {
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) {
+    var on = b.dataset.v === v || (b.dataset.v === 'mov' && (v === 'hoy' || v === 'buscar')) || (b.dataset.v === 'mas' && !b.hidden && (v === 'productos' || v === 'admin'));
+    b.className = on ? 'on' : '';
+  });
+}
+function menuMas() {
+  modal('<h2>Más</h2><div class="masmenu"><button class="sec" data-acc="irMas" data-v="productos">Productos e inventario</button>' +
+    (S.u.rol === 'admin' ? '<button class="sec" data-acc="irMas" data-v="admin">Admin</button>' : '') +
+    '</div><div class="btns"><button class="sec" data-acc="mNo">Cerrar</button></div>');
+}
+
+/* =====================================================================
+   AGENDA
+   ===================================================================== */
+function rangoAgenda() { return CL.modo === 'dia' ? [CL.dia, CL.dia] : [lunes(CL.dia), sumarDias(lunes(CL.dia), 6)]; }
+function pintarAgenda(forzar) {
+  if (!CL.dia) CL.dia = S.hoy;
+  var r = rangoAgenda(), clave = r.join('|');
+  if (CL.cargadas !== clave) CL.citas = null;
+  dibujarAgenda();
+  waCargar().then(function () { if (S.vista === 'agenda' && CL.citas !== null) dibujarAgenda(); });
+  clEquipo().then(function () {
+    return clRpc('citas_rango', { p_desde: r[0], p_hasta: r[1] }, true).then(function (l) {
+      if (rangoAgenda().join('|') !== clave) return;
+      CL.citas = l; CL.cargadas = clave; if (S.vista === 'agenda') dibujarAgenda();
+    });
+  }).catch(function (e) { if (S.vista === 'agenda') { CL.citas = CL.citas || []; dibujarAgenda(e.message); } });
+}
+function dibujarAgenda(error) {
+  var r = rangoAgenda(), eq = atiendenLista();
+  var h = '<div class="agbar"><div class="fila"><button class="sec fijo" data-acc="agMover" data-v="-1" aria-label="Anterior">‹</button>' +
+    '<div class="agfecha">' + (CL.modo === 'dia' ? fechaLarga(CL.dia) : fechaCorta(r[0]).slice(0, 5) + ' al ' + fechaCorta(r[1]).slice(0, 5)) + '</div>' +
+    '<button class="sec fijo" data-acc="agMover" data-v="1" aria-label="Siguiente">›</button></div>' +
+    '<div class="fila" style="margin-top:8px"><div class="seg"><button data-acc="agModo" data-v="dia" class="' + (CL.modo === 'dia' ? 'on' : '') + '">Día</button>' +
+    '<button data-acc="agModo" data-v="semana" class="' + (CL.modo === 'semana' ? 'on' : '') + '">Semana</button></div>' +
+    '<button class="sec fijo" data-acc="agHoy">Hoy</button><input type="date" class="fijo" id="ag_ir" value="' + CL.dia + '" aria-label="Ir a fecha" style="max-width:150px"></div>' +
+    '<div class="chips"><button data-acc="agFiltro" data-v="*" class="' + (CL.filtro === '*' ? 'on' : '') + '">Todos</button>' +
+    eq.map(function (m) { return '<button data-acc="agFiltro" data-v="' + esc(m.correo) + '" class="' + (CL.filtro === m.correo ? 'on' : '') + '"><i class="pt" style="background:' + colorDe(m.correo) + ';margin-right:5px"></i>' + esc(m.firma.replace(/^Dra?\. /, '').split(' ')[0]) + '</button>'; }).join('') +
+    '<button data-acc="agFiltro" data-v="" class="' + (CL.filtro === '' ? 'on' : '') + '"><i class="pt" style="background:#9aa5ae;margin-right:5px"></i>Por asignar</button></div></div>' +
+    '<div class="fila" style="margin-bottom:10px"><button class="pri" data-acc="citaNueva">+ Nueva cita</button><button class="sec fijo" data-acc="waLista" id="ag_wa">Mensajes' + (WA.datos && WA.datos.pendientes.length ? ' <span class="pill bor">' + WA.datos.pendientes.length + '</span>' : '') + '</button></div>';
+  if (error) h += '<div class="aviso">No se pudo cargar la agenda: ' + esc(error) + '</div>';
+  if (CL.citas === null) { $('v-agenda').innerHTML = h + '<div class="vacio">Cargando agenda…</div>'; return; }
+  var l = CL.citas.filter(function (c) { return CL.filtro === '*' || c.profesional === CL.filtro; });
+  var dias = CL.modo === 'dia' ? [CL.dia] : [0, 1, 2, 3, 4, 5, 6].map(function (i) { return sumarDias(r[0], i); });
+  dias.forEach(function (f) {
+    var del = l.filter(function (c) { return c.inicio.slice(0, 10) === f; });
+    if (CL.modo === 'semana') h += '<div class="agdia' + (f === S.hoy ? ' hoy' : '') + '">' + fechaDia(f) + (del.length ? ' · ' + del.length : '') + '</div>';
+    if (!del.length) { h += CL.modo === 'dia' ? '<div class="vacio">No hay citas' + (CL.filtro !== '*' ? ' con este filtro' : '') + '.</div>' : '<p class="nota" style="margin:0 2px 8px">Sin citas.</p>'; return; }
+    h += del.map(citaHtml).join('');
+  });
+  $('v-agenda').innerHTML = h;
+  $('ag_ir').addEventListener('change', function () { if (this.value) { CL.dia = this.value; pintarAgenda(); } });
+}
+function citaHtml(c) {
+  return '<button class="cita e-' + c.estado + '" data-acc="citaVer" data-id="' + esc(c.id) + '"><i class="cb" style="background:' + colorDe(c.profesional) + '"></i><div class="cx">' +
+    '<div class="ch">' + hhmm(c.inicio) + ' – ' + masMin(c.inicio, c.minutos) + (c.estado !== 'agendada' ? ' · <span class="pill e-' + c.estado + '">' + ESTADOS[c.estado] + '</span>' : '') + '</div>' +
+    '<div class="cn">' + esc(c.paciente) + (c.servicio ? ' · ' + esc(c.servicio) : '') + '</div>' +
+    '<div class="cp">' + esc(c.profesional ? firmaDe(c.profesional) : 'Por asignar') + (c.notas ? ' · ' + esc(c.notas) : '') + '</div></div></button>';
+}
+function citaPorId(id) { return (CL.citas || []).filter(function (c) { return c.id === id; })[0] || null; }
+function citaVer(id) {
+  var c = citaPorId(id); if (!c) return;
+  var yo = yoClinico(), tel = String(c.telefono || '').replace(/\D/g, '');
+  if (tel.length === 8) tel = '506' + tel;
+  var msj = 'Hola ' + c.paciente.split(' ')[0] + ', le recordamos su cita en Clínica DepiArte el ' + fechaDia(c.inicio.slice(0, 10)) + ' a las ' + hhmm(c.inicio) + '. Por favor confirme su asistencia.';
+  modal('<h2>' + esc(c.paciente) + '</h2><p class="nota" style="margin-top:-6px">' + fechaLarga(c.inicio.slice(0, 10)) + ' · ' + hhmm(c.inicio) + ' – ' + masMin(c.inicio, c.minutos) +
+    (c.servicio ? ' · ' + esc(c.servicio) : '') + '<br>Atiende: <b>' + esc(c.profesional ? firmaDe(c.profesional) : 'Por asignar') + '</b>' + (c.telefono ? ' · Tel. ' + esc(c.telefono) : '') +
+    (c.notas ? '<br>' + esc(c.notas) : '') + '</p>' +
+    '<label>Estado</label><div class="chips">' + Object.keys(ESTADOS).map(function (k) { return '<button data-acc="citaEstado" data-id="' + esc(c.id) + '" data-v="' + k + '" class="' + (c.estado === k ? 'on' : '') + '">' + ESTADOS[k] + '</button>'; }).join('') + '</div>' +
+    '<div class="btns" style="justify-content:stretch">' +
+    (yo.ver ? '<button class="sec" data-acc="xpAbrir" data-id="' + esc(c.paciente_id) + '">Expediente</button>' : '') +
+    (yo.notas ? '<button class="sec" data-acc="citaNota" data-id="' + esc(c.id) + '">Escribir nota</button>' : '') +
+    '<button class="sec" data-acc="citaCobrar" data-id="' + esc(c.id) + '">Cobrar</button>' +
+    '<button class="sec" data-acc="waRecomendar" data-id="' + esc(c.paciente_id) + '" data-v="' + esc(c.id) + '">Enviar recomendaciones</button>' +
+    '<button class="sec" data-acc="citaEditar" data-id="' + esc(c.id) + '">Editar o mover</button>' +
+    (tel.length >= 10 ? '<a class="sec" style="text-align:center;padding:12px;border-radius:10px;text-decoration:none;border:1px solid var(--line);color:inherit" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msj) + '">Recordatorio por WhatsApp</a>' : '') +
+    '</div><div class="btns"><button class="sec" data-acc="mNo">Cerrar</button></div>');
+}
+function citaForm(c, st) {
+  c = c || {}; st = st || {};
+  var pac = st.pac || (c.paciente_id ? pacPorId(c.paciente_id) || { id: c.paciente_id, nombre: c.paciente, cedula: c.cedula } : null);
+  var f = st.fecha || (c.inicio ? c.inicio.slice(0, 10) : CL.dia || S.hoy), hr = st.hora || (c.inicio ? hhmm(c.inicio) : ''), min = st.minutos || c.minutos || 30;
+  var dur = [15, 20, 30, 45, 60, 90, 120, 180, 240, 360], prof = st.profesional !== undefined ? st.profesional : (c.profesional || (CL.filtro !== '*' ? CL.filtro : ''));
+  if (dur.indexOf(+min) < 0) dur.push(+min);
+  CL.citaPac = pac;
+  modal('<h2>' + (c.id ? 'Editar cita' : 'Nueva cita') + '</h2>' +
+    '<label for="cf_pac">Paciente</label><div class="sugw"><input id="cf_pac" type="text" autocomplete="off" autocapitalize="words" value="' + esc(pac ? pac.nombre : (st.texto || '')) + '"><div id="cf_sug" class="sug" hidden></div></div>' +
+    '<div class="fila"><div><label for="cf_f">Fecha</label><input id="cf_f" type="date" value="' + f + '"></div><div><label for="cf_h">Hora</label><input id="cf_h" type="time" step="300" value="' + hr + '"></div></div>' +
+    '<div class="fila"><div><label for="cf_m">Duración</label><select id="cf_m">' + dur.sort(function (a, b) { return a - b; }).map(function (m) { return '<option value="' + m + '"' + (+m === +min ? ' selected' : '') + '>' + (m < 60 ? m + ' min' : (m / 60) + ' h') + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="cf_p">Atiende</label><select id="cf_p"><option value="">Por asignar</option>' + atiendenLista().map(function (m) { return '<option value="' + esc(m.correo) + '"' + (m.correo === prof ? ' selected' : '') + '>' + esc(m.firma) + '</option>'; }).join('') + '</select></div></div>' +
+    '<label for="cf_s">Servicio</label><input id="cf_s" type="text" list="cf_sl" value="' + esc(st.servicio !== undefined ? st.servicio : (c.servicio || '')) + '" placeholder="Botox, depilación, valoración…"><datalist id="cf_sl">' + (S.cat.conceptos || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
+    '<label for="cf_n">Nota para la agenda (opcional)</label><input id="cf_n" type="text" value="' + esc(st.notas !== undefined ? st.notas : (c.notas || '')) + '">' +
+    '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="citaGuardar" data-id="' + esc(c.id || '') + '">Guardar cita</button></div>');
+  var inp = $('cf_pac');
+  sugerir(inp, $('cf_sug'), function (p) { inp.value = p.nombre; CL.citaPac = p; }, false, true, function () { CL.citaPac = null; });
+  inp._reabrir = function () { var s = leerCitaForm(); return function (p) { s.pac = p; citaForm(c, s); }; };
+  if (!pac) inp.focus();
+}
+function leerCitaForm() { return { pac: CL.citaPac, texto: $('cf_pac').value, fecha: $('cf_f').value, hora: $('cf_h').value, minutos: +$('cf_m').value, profesional: $('cf_p').value, servicio: $('cf_s').value, notas: $('cf_n').value }; }
+function citaGuardar(id, sinChoque) {
+  var s = leerCitaForm(), p = s.pac || pacExiste(s.texto, '');
+  if (!p) { S.crear = { texto: s.texto, inp: $('cf_pac'), alElegir: null }; return toast(s.texto ? 'Ese paciente no está en la lista. Toque «Crear paciente» debajo del nombre.' : 'Elija el paciente.', true); }
+  if (!s.fecha || !s.hora) return toast('Escriba la fecha y la hora.', true);
+  var ini = s.fecha + 'T' + s.hora, fin = aMin(ini) + s.minutos;
+  if (!sinChoque && s.profesional && CL.citas && CL.cargadas) {
+    var choca = CL.citas.filter(function (c) { return c.id !== id && c.profesional === s.profesional && c.estado !== 'cancelada' && c.estado !== 'no_vino' && c.inicio.slice(0, 10) === s.fecha && aMin(c.inicio) < fin && aMin(c.inicio) + c.minutos > aMin(ini); })[0];
+    if (choca) return confirmar('<p>' + esc(firmaDe(s.profesional)) + ' ya tiene a <b>' + esc(choca.paciente) + '</b> de ' + hhmm(choca.inicio) + ' a ' + masMin(choca.inicio, choca.minutos) + '.</p><p>¿Agendar igual?</p>', 'Sí, agendar').then(function (si) { if (si) { citaForm(citaPorId(id), s); citaGuardar(id, true); } });
+  }
+  var d = { id: id || '', idc: id ? '' : idNuevo(), paciente_id: p.id, inicio: ini, minutos: s.minutos, profesional: s.profesional, servicio: s.servicio.trim(), notas: s.notas.trim() };
+  clRpc('cita_guardar', { d: d }).then(function (r) {
+    cerrar(); toast(id ? 'Cita actualizada.' : 'Cita agendada.');
+    CL.dia = s.fecha; CL.cargadas = ''; if (S.vista === 'agenda') pintarAgenda(); else ir('agenda');
+  }).catch(falla);
+}
+
+/* =====================================================================
+   PACIENTES Y EXPEDIENTE
+   ===================================================================== */
+function pintarPacientes() {
+  if (CL.exp) return dibujarExp();
+  var yo = yoClinico(), h = '<div class="card"><h2>Pacientes</h2><div class="sugw"><input id="xp_q" type="text" autocomplete="off" placeholder="Buscar por nombre o cédula" aria-label="Buscar paciente"><div id="xp_sug" class="sug" hidden></div></div>' +
+    '<div class="fila" style="margin-top:10px"><button class="sec" data-acc="xpCrear">Crear paciente</button></div></div>';
+  h += '<div class="card"><h2>✦ Preguntar a la IA</h2><p class="nota" style="margin-top:-4px">Escriba la pregunta con el nombre del paciente. Ejemplo: «¿Cuánto pagó Juan Pablo en su último Botox?»</p>' +
+    '<div class="fila"><input id="ia_q" type="text" autocomplete="off" placeholder="Pregunta sobre un paciente" aria-label="Pregunta para la IA"><button class="pri fijo" data-acc="iaGlobal">Preguntar</button></div></div>';
+  if (CL.recientes.length) h += '<div class="card"><h2>Abiertos recientemente</h2>' + CL.recientes.map(function (id) { var p = pacPorId(id); return p ? '<button class="doc" data-acc="xpAbrir" data-id="' + esc(p.id) + '"><span class="ic">' + esc(iniciales(p.nombre)) + '</span><span class="dx"><b>' + esc(p.nombre) + '</b><small>' + esc(p.cedula || 'Sin cédula') + '</small></span></button>' : ''; }).join('') + '</div>';
+  h += '<div class="card"><h2>Citas de hoy</h2><div id="xp_hoy"><p class="nota">Cargando…</p></div></div>';
+  if (!yo.ver && CL.equipo) h = '<div class="aviso">Su usuario no tiene acceso al expediente clínico. Puede usar la agenda.</div>';
+  $('v-pacientes').innerHTML = h;
+  if (!$('xp_q')) return;
+  sugerir($('xp_q'), $('xp_sug'), function (p) { abrirExp(p.id); }, false, false);
+  $('ia_q').addEventListener('keydown', function (e) { if (e.key === 'Enter') ACC.iaGlobal(); });
+  clEquipo().then(function () { return clRpc('citas_rango', { p_desde: S.hoy, p_hasta: S.hoy }, true); }).then(function (l) {
+    if (!$('xp_hoy')) return;
+    $('xp_hoy').innerHTML = l.length ? l.filter(function (c) { return c.estado !== 'cancelada'; }).map(function (c) {
+      return '<button class="doc" data-acc="xpAbrir" data-id="' + esc(c.paciente_id) + '"><span class="ic" style="background:' + colorDe(c.profesional) + ';color:#fff">' + hhmm(c.inicio) + '</span><span class="dx"><b>' + esc(c.paciente) + '</b><small>' + esc(c.servicio || '') + ' · ' + esc(c.profesional ? firmaDe(c.profesional) : 'Por asignar') + '</small></span></button>'; }).join('') : '<p class="nota">No hay citas hoy.</p>';
+  }).catch(function (e) { if ($('xp_hoy')) $('xp_hoy').innerHTML = '<p class="nota">' + esc(e.message) + '</p>'; });
+}
+function abrirExp(id, tab) {
+  return clEquipo().then(function () { return clRpc('expediente', { p_paciente: id }); }).then(function (d) {
+    cerrar();
+    CL.exp = d; CL.tab = tab || (CL.exp && CL.exp.paciente.id === id ? CL.tab : 'resumen'); CL.cat = 'todas';
+    CL.recientes = [id].concat(CL.recientes.filter(function (x) { return x !== id; })).slice(0, 8);
+    if (S.vista !== 'pacientes') ir('pacientes'); else dibujarExp();
+  }).catch(falla);
+}
+function recargarExp(tab) { if (CL.exp) return abrirExp(CL.exp.paciente.id, tab || CL.tab); }
+function dibujarExp() {
+  var d = CL.exp, p = d.paciente, f = d.ficha || {}, a = d.antecedentes || {}, yo = d.yo;
+  var borr = d.notas.filter(function (n) { return n.estado === 'borrador'; }).length;
+  var h = '<button class="sec" data-acc="xpCerrar" style="margin-bottom:10px">‹ Pacientes</button>' +
+    '<div class="card"><div class="xphead"><div class="av">' + esc(iniciales(p.nombre)) + '</div><div style="flex:1;min-width:0"><h2>' + esc(p.nombre) + '</h2>' +
+    '<div class="dt">' + [p.cedula ? 'Cédula ' + esc(p.cedula) : 'Sin cédula', f.fecha_nacimiento ? edad(f.fecha_nacimiento) : '', p.telefono ? 'Tel. ' + esc(p.telefono) : '', p.sobrenombre ? '«' + esc(p.sobrenombre) + '»' : ''].filter(Boolean).join(' · ') + '</div></div></div>' +
+    (a.alergias && !/^\s*(niega|no|ninguna|negativo)/i.test(a.alergias) ? '<div class="alerg">⚠ Alergias: ' + esc(a.alergias) + '</div>' : '') +
+    '<div class="btns" style="justify-content:flex-start">' +
+    (yo.notas ? '<button class="pri" data-acc="notaNueva" data-v="consulta">Nueva nota</button>' : '') +
+    (yo.quirurgica ? '<button class="sec" data-acc="notaNueva" data-v="quirurgica">Nota quirúrgica</button>' : '') +
+    '<button class="sec" data-acc="xpAgendar">Agendar</button><button class="sec" data-acc="iaAbrir" data-id="' + esc(p.id) + '">✦ Preguntar a la IA</button>' +
+    '<button class="sec" data-acc="waRecomendar" data-id="' + esc(p.id) + '" data-v="">Enviar recomendaciones</button>' + (yo.admin ? '<button class="sec" data-acc="xpAccesos">Quién lo abrió</button>' : '') + '</div>' +
+    '<div class="xptabs" role="tablist">' + [['resumen', 'Resumen'], ['notas', 'Notas (' + d.notas.filter(function (n) { return n.tipo !== 'adenda'; }).length + ')'], ['archivos', 'Archivos (' + d.archivos.length + ')'],
+      ['antecedentes', 'Antecedentes'], ['ficha', 'Ficha básica'], ['citas', 'Citas (' + d.citas.length + ')']].map(function (t) {
+      return '<button role="tab" data-acc="xpTab" data-v="' + t[0] + '" class="' + (CL.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    (borr ? '<div class="aviso">Tiene ' + borr + ' nota(s) sin firmar en este expediente.</div>' : '') + '</div><div id="xp_c"></div>';
+  $('v-pacientes').innerHTML = h;
+  ({ resumen: tabResumen, notas: tabNotas, archivos: tabArchivos, antecedentes: tabAntecedentes, ficha: tabFicha, citas: tabCitas })[CL.tab]();
+}
+function tabResumen() {
+  var d = CL.exp, a = d.antecedentes || {}, ult = d.notas.filter(function (n) { return n.tipo !== 'adenda'; }).slice(0, 3);
+  var prox = d.citas.filter(function (c) { return c.inicio.slice(0, 10) >= S.hoy && c.estado !== 'cancelada'; }).slice(-1)[0];
+  var fotos = d.archivos.filter(function (x) { return x.categoria === 'foto'; });
+  $('xp_c').innerHTML = '<div class="card"><h2>Antecedentes</h2>' +
+    [['patologicos', 'Patológicos'], ['alergias', 'Alergias'], ['cirugias', 'Cirugías y hospitalizaciones'], ['medicamentos', 'Medicamentos actuales']].map(function (x) {
+      return '<p style="margin:6px 0"><b>' + x[1] + ':</b> ' + (a[x[0]] ? esc(a[x[0]]) : '<span class="nota">sin dato</span>') + '</p>'; }).join('') +
+    (prox ? '<p class="nota">Próxima cita: ' + fechaLarga(prox.inicio.slice(0, 10)) + ' ' + hhmm(prox.inicio) + (prox.servicio ? ' · ' + esc(prox.servicio) : '') + '</p>' : '') + '</div>' +
+    '<div class="card"><h2>Últimas notas</h2>' + (ult.length ? ult.map(function (n) { return notaHtml(n, true); }).join('') : '<p class="nota">Todavía no hay notas.</p>') + '</div>' +
+    (fotos.length ? '<div class="card"><h2>Fotos recientes</h2><div class="galeria">' + fotos.slice(0, 6).map(fotoHtml).join('') + '</div></div>' : '');
+  cargarMiniaturas();
+}
+/* ---------- notas ---------- */
+function campos(tipo) { return tipo === 'quirurgica' ? C_QX : C_CONSULTA; }
+function notaHtml(n, corta) {
+  var c = n.contenido || {}, qx = n.tipo === 'quirurgica', yo = CL.exp.yo, mia = n.autor === S.u.correo;
+  var ad = CL.exp.notas.filter(function (x) { return x.nota_padre === n.id; }).reverse();
+  var filas = campos(n.tipo).filter(function (k) { return c[k[0]] && String(c[k[0]]).trim(); });
+  if (corta) filas = filas.filter(function (k) { return ['motivo', 'diagnostico', 'plan', 'procedimiento', 'dx_post'].indexOf(k[0]) >= 0; });
+  var sg = SIGNOS.filter(function (s) { return c[s[0]]; }).map(function (s) { return s[1] + ' ' + esc(c[s[0]]) + ' ' + s[2]; });
+  if (c.pa_s && c.pa_d) sg = ['PA ' + esc(c.pa_s) + '/' + esc(c.pa_d) + ' mmHg'].concat(sg.filter(function (x) { return !/^PA /.test(x); }));
+  var imc = c.peso && c.talla ? (c.peso / Math.pow(c.talla / 100, 2)) : 0;
+  if (imc > 5 && imc < 90) sg.push('IMC ' + imc.toFixed(1));
+  var rec = Array.isArray(c.receta) ? c.receta.filter(function (r) { return r && r.med; }) : [];
+  return '<div class="card nt' + (qx ? ' qx' : '') + (n.estado === 'borrador' ? ' bor' : '') + '"' + (corta ? ' style="box-shadow:none;margin-bottom:8px"' : '') + '>' +
+    '<h3>' + (qx ? 'Nota quirúrgica' : 'Nota de consulta') + (n.estado === 'borrador' ? ' <span class="pill bor">Borrador</span>' : '') + '</h3>' +
+    '<div class="meta">' + fechaLarga(n.fecha.slice(0, 10)) + ' ' + hhmm(n.fecha) + ' · ' + esc(n.autor_firma || quien(n.autor)) + '</div><dl>' +
+    filas.map(function (k) { return '<dt>' + k[1] + '</dt><dd>' + esc(c[k[0]]) + '</dd>'; }).join('') +
+    (!corta && sg.length ? '<dt>Signos vitales</dt><dd>' + sg.join(' · ') + '</dd>' : '') +
+    (!corta && rec.length ? '<dt>Receta</dt><dd>' + rec.map(function (r, i) { return (i + 1) + '. ' + esc(r.med) + (r.ind ? ' — ' + esc(r.ind) : ''); }).join('\n') + '</dd>' : '') + '</dl>' +
+    (corta ? '' : ad.map(function (x) { return '<div class="adenda"><div class="meta"><b>Adenda</b> · ' + fechaLarga(x.fecha.slice(0, 10)) + ' ' + hhmm(x.fecha) + ' · ' + esc(x.autor_firma) + '</div>' + esc((x.contenido || {}).texto) + '</div>'; }).join('')) +
+    (corta ? '' : n.estado === 'firmada' ? '<div class="firma">Firmada por ' + esc(n.autor_firma) + '</div>' : '') +
+    (corta ? '' : '<div class="btns" style="justify-content:flex-start;margin-top:10px">' +
+      (n.estado === 'borrador' && mia ? '<button class="pri" data-acc="notaEditar" data-id="' + esc(n.id) + '">Seguir escribiendo</button><button class="sec" data-acc="notaBorrar" data-id="' + esc(n.id) + '">Borrar borrador</button>' : '') +
+      (n.estado === 'firmada' && yo.notas && (!qx || yo.quirurgica) ? '<button class="sec" data-acc="notaAdenda" data-id="' + esc(n.id) + '">Agregar adenda</button>' : '') + '</div>') + '</div>';
+}
+function tabNotas() {
+  var l = CL.exp.notas.filter(function (n) { return n.tipo !== 'adenda'; });
+  $('xp_c').innerHTML = l.length ? l.map(function (n) { return notaHtml(n, false); }).join('') : '<div class="vacio">Todavía no hay notas en este expediente.</div>';
+}
+function notaEditor(n, tipo, citaId) {
+  n = n || { tipo: tipo, contenido: {}, fecha: S.hoy + 'T' + ahoraHM() };
+  var c = n.contenido || {}, qx = n.tipo === 'quirurgica';
+  if (qx && !c.cirujano && !n.id) { var yoM = miembro(S.u.correo); c.cirujano = ''; }
+  CL.nota = { id: n.id || '', idc: n.id ? '' : idNuevo(), tipo: n.tipo, cita: citaId || n.cita_id || '', cambiado: false };
+  var rec = Array.isArray(c.receta) && c.receta.length ? c.receta : [{ med: '', ind: '' }];
+  var h = '<h2>' + (qx ? 'Nota quirúrgica' : 'Nota de consulta') + ' · ' + esc(CL.exp.paciente.nombre) + '</h2>' +
+    '<label for="nt_fecha">Fecha y hora de la atención</label><input id="nt_fecha" type="datetime-local" value="' + esc(n.fecha.slice(0, 16)) + '">';
+  campos(n.tipo).forEach(function (k) {
+    h += '<label for="nt_' + k[0] + '">' + k[1] + '</label>' + (k[2] === 't' ? '<input id="nt_' + k[0] + '" type="time" value="' + esc(c[k[0]] || '') + '">' :
+      k[2] === 1 ? '<input id="nt_' + k[0] + '" type="text" value="' + esc(c[k[0]] || '') + '">' : '<textarea id="nt_' + k[0] + '" rows="' + k[2] + '">' + esc(c[k[0]] || '') + '</textarea>');
+    if (!qx && k[0] === 'examen') h += '<label>Signos vitales</label><div class="signos">' + SIGNOS.map(function (s) {
+      return '<div><label for="nt_' + s[0] + '">' + s[1] + ' <small>(' + s[2] + ')</small></label><input id="nt_' + s[0] + '" type="text" inputmode="decimal" value="' + esc(c[s[0]] || '') + '"></div>'; }).join('') + '</div>';
+    if (!qx && k[0] === 'plan') h += '<label>Receta de medicamentos</label><div class="receta" id="nt_receta">' + rec.map(recetaFila).join('') + '</div><button class="sec mini" data-acc="notaMed" type="button">+ Agregar medicamento</button>';
+  });
+  h += '<p class="nota">Puede guardar como borrador y seguir después. Al firmar, la nota ya no se puede cambiar: las correcciones se hacen con una adenda.</p>' +
+    '<div class="btns"><button class="sec" data-acc="notaCancelar">Cancelar</button><button class="sec" data-acc="notaGuardar" data-v="0">Guardar borrador</button><button class="pri" data-acc="notaGuardar" data-v="1">Firmar</button></div>';
+  modal(h); $('modalC').classList.add('grande');
+  $('modalC').addEventListener('input', function () { if (CL.nota) CL.nota.cambiado = true; });
+  if (qx && !c.cirujano) $('nt_cirujano').value = CL.exp.yo.firma;
+}
+function recetaFila(r) { return '<div class="fila"><input type="text" class="nt_med" placeholder="Medicamento" value="' + esc(r.med || '') + '"><input type="text" class="nt_ind" placeholder="Indicaciones" value="' + esc(r.ind || '') + '"></div>'; }
+function leerNota() {
+  var c = {};
+  campos(CL.nota.tipo).forEach(function (k) { var v = $('nt_' + k[0]).value.trim(); if (v) c[k[0]] = v; });
+  if (CL.nota.tipo === 'consulta') {
+    SIGNOS.forEach(function (s) { var v = $('nt_' + s[0]).value.trim().replace(',', '.'); if (v) c[s[0]] = v; });
+    var meds = document.querySelectorAll('#nt_receta .fila'), rec = [];
+    Array.prototype.forEach.call(meds, function (f) { var m = f.querySelector('.nt_med').value.trim(), i = f.querySelector('.nt_ind').value.trim(); if (m) rec.push({ med: m, ind: i }); });
+    if (rec.length) c.receta = rec;
+  }
+  return c;
+}
+function notaGuardar(firmar) {
+  var c = leerNota(), fecha = $('nt_fecha').value;
+  if (!Object.keys(c).length) return toast('La nota está vacía.', true);
+  var enviar = function () {
+    var d = { id: CL.nota.id, idc: CL.nota.idc, paciente_id: CL.exp.paciente.id, tipo: CL.nota.tipo, cita_id: CL.nota.cita, fecha: fecha, contenido: c, firmar: !!firmar };
+    clRpc('nota_guardar', { d: d }).then(function (r) {
+      CL.nota.id = r.nota.id; CL.nota.cambiado = false;
+      if (!firmar) { toast('Borrador guardado.'); return; }
+      cerrar(); CL.nota = null; toast('Nota firmada.');
+      var rec = recargarExp('notas');
+      if (d.cita_id) clRpc('cita_estado', { p_id: d.cita_id, p_estado: 'atendida' }, true).then(function (x) { CL.cargadas = ''; if (x.mensajes && x.mensajes.length) Promise.resolve(rec).then(function () { waOfrecer(x.mensajes); }); }, function () {});
+    }).catch(falla);
+  };
+  if (!firmar) return enviar();
+  confirmar('<p>¿Firmar la nota como <b>' + esc(CL.exp.yo.firma) + '</b>?</p><p>Después de firmada no se puede cambiar; las correcciones se hacen con una adenda.</p>', 'Firmar').then(function (si) {
+    notaEditorReabrir(c, fecha); CL.nota.cambiado = true;
+    if (si) enviar();
+  });
+}
+function notaEditorReabrir(c, fecha) {   // confirmar() cerró el editor: se vuelve a abrir con lo escrito para enviar desde ahí
+  var st = CL.nota; notaEditor({ id: st.id, tipo: st.tipo, contenido: c, fecha: fecha, cita_id: st.cita }, st.tipo, st.cita); CL.nota.idc = st.idc; CL.nota.id = st.id;
+}
+/* ---------- antecedentes y ficha ---------- */
+function radios(id, val, ops, ro) { return '<div class="radios">' + ops.map(function (o) { return '<label><input type="radio" name="' + id + '" value="' + o + '"' + (val === o ? ' checked' : '') + (ro ? ' disabled' : '') + '>' + o + '</label>'; }).join('') + '</div>'; }
+function tabAntecedentes() {
+  var a = CL.exp.antecedentes || {}, ro = !CL.exp.yo.notas, t = function (k, l, r) { return '<label for="an_' + k + '">' + l + '</label><textarea id="an_' + k + '" rows="' + (r || 2) + '"' + (ro ? ' readonly' : '') + '>' + esc(a[k] || '') + '</textarea>'; };
+  $('xp_c').innerHTML = '<div class="card"><h2>Antecedentes patológicos</h2>' + t('patologicos', 'Patologías') + t('alergias', 'Alergias') + t('cirugias', 'Cirugías y hospitalizaciones') +
+    t('medicamentos', 'Medicamentos actuales') + t('heredofamiliares', 'Heredofamiliares') + t('gineco', 'Gineco-obstétricos') + '</div>' +
+    '<div class="card"><h2>Antecedentes no patológicos</h2>' +
+    [['tabaco', 'Tabaco', ['Sí', 'Niega', 'Suspendido']], ['alcohol', 'Alcohol', ['Sí', 'Niega', 'Suspendido']], ['drogas', 'Drogas', ['Sí', 'Niega']], ['actividad_fisica', 'Actividad física', ['Sí', 'Niega']]].map(function (x) {
+      return '<div class="antrow"><b>' + x[1] + '</b>' + radios('an_' + x[0], a[x[0]] || '', x[2], ro) + '</div>'; }).join('') + '</div>' +
+    '<div class="card">' + t('observaciones', 'Observaciones generales', 3) +
+    (a.modificado_por ? '<p class="nota">Última actualización: ' + esc(firmaDe(a.modificado_por)) + ' · ' + esc(String(a.modificado).slice(0, 10).split('-').reverse().join('-')) + '</p>' : '') +
+    (ro ? '<p class="nota">Solo el personal que escribe notas puede cambiar los antecedentes.</p>' : '<div class="btns"><button class="pri" data-acc="antGuardar">Guardar antecedentes</button></div>') + '</div>';
+}
+function antGuardar() {
+  var d = {}, val = function (n) { var x = document.querySelector('input[name="an_' + n + '"]:checked'); return x ? x.value : ''; };
+  ['patologicos', 'alergias', 'cirugias', 'medicamentos', 'heredofamiliares', 'gineco', 'observaciones'].forEach(function (k) { d[k] = $('an_' + k).value.trim(); });
+  ['tabaco', 'alcohol', 'drogas', 'actividad_fisica'].forEach(function (k) { d[k] = val(k); });
+  clRpc('antecedentes_guardar', { p_paciente: CL.exp.paciente.id, d: d }).then(function (r) { CL.exp.antecedentes = r.antecedentes; toast('Antecedentes guardados.'); dibujarExp(); }).catch(falla);
+}
+function tabFicha() {
+  var p = CL.exp.paciente, f = CL.exp.ficha || {}, i = function (k, l, tipo, v) { return '<label for="fi_' + k + '">' + l + '</label><input id="fi_' + k + '" type="' + (tipo || 'text') + '" value="' + esc(v !== undefined ? v : (f[k] || '')) + '">'; };
+  $('xp_c').innerHTML = '<div class="card"><h2>Información del paciente</h2>' +
+    '<p style="margin:4px 0"><b>' + esc(p.nombre) + '</b><br><span class="nota">' + (p.cedula ? 'Cédula ' + esc(p.cedula) : 'Sin cédula') + (p.sobrenombre ? ' · Alias «' + esc(p.sobrenombre) + '»' : '') + '</span></p>' +
+    (CL.exp.yo.admin ? '<button class="sec mini" data-acc="xpEditarNombre">Corregir nombre, cédula o alias</button>' : '<p class="nota">El nombre y la cédula los corrige el administrador.</p>') +
+    '<div class="fila"><div>' + i('fecha_nacimiento', 'Fecha de nacimiento', 'date') + '</div><div><label for="fi_sexo">Sexo</label><select id="fi_sexo">' + opciones(['Femenino', 'Masculino', 'Otro'], '—') + '</select></div></div>' +
+    (f.fecha_nacimiento ? '<p class="nota">' + edad(f.fecha_nacimiento) + '</p>' : '') +
+    '</div><div class="card"><h2>Datos de contacto</h2>' + i('telefono', 'Teléfono', 'tel', p.telefono || '') + i('correo', 'Correo', 'email') + i('direccion', 'Dirección') +
+    i('contacto_emergencia', 'Contacto de emergencia') + i('ocupacion', 'Ocupación') + i('como_nos_conocio', '¿Cómo nos conoció?') +
+    '<div class="radios" style="margin-top:14px"><label><input type="checkbox" id="fi_whatsapp_ok"' + (f.whatsapp_ok === false ? '' : ' checked') + '>Acepta recibir mensajes por WhatsApp (recordatorios y recomendaciones)</label></div>' +
+    '<div class="btns"><button class="pri" data-acc="fichaGuardar">Guardar ficha</button></div></div>';
+  $('fi_sexo').value = f.sexo || '';
+}
+function fichaGuardar() {
+  var d = {}; ['fecha_nacimiento', 'sexo', 'telefono', 'correo', 'direccion', 'contacto_emergencia', 'ocupacion', 'como_nos_conocio'].forEach(function (k) { d[k] = $('fi_' + k).value.trim(); });
+  d.whatsapp_ok = $('fi_whatsapp_ok').checked;
+  clRpc('ficha_guardar', { p_paciente: CL.exp.paciente.id, d: d }).then(function (r) {
+    CL.exp.ficha = r.ficha; CL.exp.paciente.telefono = d.telefono; var pl = pacPorId(CL.exp.paciente.id); if (pl) pl.telefono = d.telefono;
+    toast('Ficha guardada.'); dibujarExp();
+  }).catch(falla);
+}
+function tabCitas() {
+  var l = CL.exp.citas;
+  $('xp_c').innerHTML = l.length ? l.map(citaHtml).join('').replace(/data-acc="citaVer"/g, 'data-acc="xpCitaVer"') : '<div class="vacio">No hay citas.</div>';
+}
+/* ---------- archivos ---------- */
+function fotoHtml(x) { return '<button data-acc="archVer" data-id="' + esc(x.id) + '"><img data-ruta="' + esc(x.miniatura || x.ruta) + '" alt="' + esc(x.nombre) + '"><small>' + fechaCorta(x.fecha || '') + '</small></button>'; }
+function tabArchivos() {
+  var l = CL.exp.archivos, cuenta = function (k) { return l.filter(function (x) { return x.categoria === k; }).length; };
+  var v = l.filter(function (x) { return CL.cat === 'todas' || x.categoria === CL.cat; }), fotos = v.filter(function (x) { return x.categoria === 'foto' && /^image\//.test(x.tipo); }), docs = v.filter(function (x) { return fotos.indexOf(x) < 0; });
+  $('xp_c').innerHTML = '<div class="card"><div class="fila"><h2 style="margin:0">Archivos</h2><button class="pri fijo" data-acc="archSubir">+ Subir</button></div>' +
+    '<input type="file" id="arch_in" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt">' +
+    '<div class="chips"><button data-acc="archCat" data-v="todas" class="' + (CL.cat === 'todas' ? 'on' : '') + '">Todos (' + l.length + ')</button>' +
+    Object.keys(CATS).map(function (k) { return '<button data-acc="archCat" data-v="' + k + '" class="' + (CL.cat === k ? 'on' : '') + '">' + CATS[k] + ' (' + cuenta(k) + ')</button>'; }).join('') + '</div>' +
+    (fotos.length ? '<div class="galeria" style="margin-top:8px">' + fotos.map(fotoHtml).join('') + '</div>' : '') +
+    (docs.length ? '<div style="margin-top:8px">' + docs.map(function (x) {
+      var ext = (x.nombre.split('.').pop() || '').slice(0, 4).toUpperCase();
+      return '<button class="doc" data-acc="archVer" data-id="' + esc(x.id) + '"><span class="ic">' + esc(ext || 'DOC') + '</span><span class="dx"><b>' + esc(x.nombre) + '</b><small>' + CAT1[x.categoria] + ' · ' + fechaCorta(x.fecha || '') + ' · ' + esc(firmaDe(x.subido_por)) + (x.descripcion ? ' · ' + esc(x.descripcion) : '') + '</small></span></button>'; }).join('') + '</div>' : '') +
+    (!v.length ? '<div class="vacio">No hay archivos' + (CL.cat !== 'todas' ? ' en esta categoría' : '') + '.</div>' : '') + '</div>';
+  $('arch_in').addEventListener('change', function () { if (this.files.length) archPreparar(Array.prototype.slice.call(this.files)); this.value = ''; });
+  cargarMiniaturas();
+}
+function firmarRutas(rutas) {
+  var ahora = Date.now(), falta = rutas.filter(function (r) { return r && !(CL.urls[r] && CL.urls[r].hasta > ahora + 60000); });
+  if (!falta.length) return Promise.resolve();
+  return Promise.resolve(SB.storage.from('expediente').createSignedUrls(falta, 900)).then(function (r) {
+    if (r.error) throw sbError(r.error, 0);
+    (r.data || []).forEach(function (x) { if (x.signedUrl && !x.error) CL.urls[x.path] = { url: x.signedUrl, hasta: ahora + 900000 }; });
+  });
+}
+function cargarMiniaturas() {
+  var imgs = Array.prototype.slice.call(document.querySelectorAll('#xp_c img[data-ruta]'));
+  if (!imgs.length) return;
+  firmarRutas(imgs.map(function (i) { return i.dataset.ruta; })).then(function () {
+    imgs.forEach(function (i) { var u = CL.urls[i.dataset.ruta]; if (u) i.src = u.url; });
+  }).catch(function () {});
+}
+function archPreparar(files) {
+  var todasFotos = files.every(function (f) { return /^image\//.test(f.type); }), cat = CL.cat !== 'todas' ? CL.cat : (todasFotos ? 'foto' : 'consentimiento');
+  var mb = files.reduce(function (s, f) { return s + f.size; }, 0) / 1048576;
+  CL.subir = files;
+  modal('<h2>Subir ' + files.length + ' archivo(s)</h2><p class="nota">' + esc(files.slice(0, 4).map(function (f) { return f.name; }).join(', ')) + (files.length > 4 ? ' y ' + (files.length - 4) + ' más' : '') + ' · ' + mb.toFixed(1) + ' MB</p>' +
+    '<label for="su_cat">Categoría</label><select id="su_cat">' + Object.keys(CAT1).map(function (k) { return '<option value="' + k + '"' + (k === cat ? ' selected' : '') + '>' + CAT1[k] + '</option>'; }).join('') + '</select>' +
+    '<label for="su_f">Fecha del documento o de la foto</label><input id="su_f" type="date" value="' + S.hoy + '">' +
+    '<label for="su_d">Descripción (opcional)</label><input id="su_d" type="text" placeholder="Ej.: antes del tratamiento, frente">' +
+    '<div class="prog" id="su_prog" hidden><i></i></div><p class="nota" id="su_txt"></p>' +
+    '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="archSubirOk">Subir</button></div>');
+  if (files.some(function (f) { return f.size > 100 * 1048576; })) toast('Hay archivos de más de 100 MB: no se pueden subir.', true);
+}
+function miniatura(file) {
+  return new Promise(function (res) {
+    if (!/^image\/(jpeg|png|webp|gif|heic|heif)/.test(file.type) || !window.createImageBitmap) return res(null);
+    createImageBitmap(file).then(function (bmp) {
+      var k = Math.min(1, 360 / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      cv.toBlob(function (b) { res(b); }, 'image/jpeg', 0.72);
+    }, function () { res(null); });
+  });
+}
+function subirUno(file, cat, fecha, desc) {
+  var pid = CL.exp.paciente.id, base = idNuevo(), ruta = pid + '/' + base + '-' + nombreArchivo(file.name), st = SB.storage.from('expediente'), mini = '';
+  return miniatura(file).then(function (b) {
+    if (!b) return null;
+    mini = pid + '/' + base + '-mini.jpg';
+    return Promise.resolve(st.upload(mini, b, { contentType: 'image/jpeg', upsert: false })).then(function (r) { if (r.error) mini = ''; });
+  }).then(function () {
+    return Promise.resolve(st.upload(ruta, file, { contentType: file.type || 'application/octet-stream', upsert: false }));
+  }).then(function (r) {
+    if (r.error) throw sbError(r.error, 0);
+    return clRpc('archivo_registrar', { d: { paciente_id: pid, categoria: cat, nombre: file.name, ruta: ruta, miniatura: mini, tipo: file.type || '', bytes: file.size, fecha: fecha, descripcion: desc } }, true);
+  }).then(function (r) { CL.exp.archivos.unshift(r.archivo); return r.archivo; });
+}
+function archSubirOk() {
+  var files = (CL.subir || []).filter(function (f) { return f.size <= 100 * 1048576; }), cat = $('su_cat').value, fecha = $('su_f').value || S.hoy, desc = $('su_d').value.trim(), i = 0, mal = [];
+  if (!files.length) return cerrar();
+  Array.prototype.forEach.call(document.querySelectorAll('#modalC button'), function (b) { b.disabled = true; });
+  $('su_prog').hidden = false;
+  var paso = function () {
+    if (i >= files.length) {
+      cerrar(); CL.cat = cat; toast(mal.length ? 'Se subieron ' + (files.length - mal.length) + ' de ' + files.length + '. No se pudo: ' + mal.join(', ') : 'Listo: ' + files.length + ' archivo(s) subidos.', !!mal.length);
+      if (S.vista === 'pacientes' && CL.exp) { CL.tab = 'archivos'; dibujarExp(); } return;
+    }
+    $('su_txt').textContent = 'Subiendo ' + (i + 1) + ' de ' + files.length + ': ' + files[i].name;
+    $('su_prog').firstChild.style.width = Math.round(i / files.length * 100) + '%';
+    subirUno(files[i], cat, fecha, desc).catch(function () { mal.push(files[i].name); }).then(function () { i++; paso(); });
+  };
+  paso();
+}
+function archPorId(id) { return CL.exp.archivos.filter(function (x) { return x.id === id; })[0] || null; }
+function archVer(id) {
+  var x = archPorId(id); if (!x) return;
+  var img = /^image\//.test(x.tipo), w = img ? null : abrirPestana();
+  firmarRutas([x.ruta]).then(function () {
+    var u = (CL.urls[x.ruta] || {}).url; if (!u) throw new Error('No se pudo abrir el archivo.');
+    if (!img) { if (w) w.location = u; else window.location.assign(u); return; }
+    var fotos = CL.exp.archivos.filter(function (a) { return a.categoria === x.categoria && /^image\//.test(a.tipo); }), k = fotos.indexOf(x);
+    modal('<div class="visor"><img src="' + esc(u) + '" alt="' + esc(x.nombre) + '"></div><p class="nota" style="text-align:center">' + esc(x.nombre) + ' · ' + fechaCorta(x.fecha || '') + (x.descripcion ? ' · ' + esc(x.descripcion) : '') + ' · ' + esc(firmaDe(x.subido_por)) + '</p>' +
+      '<div class="fila">' + (k > 0 ? '<button class="sec" data-acc="archVer" data-id="' + esc(fotos[k - 1].id) + '">‹ Anterior</button>' : '<span></span>') +
+      '<a class="sec" style="text-align:center;padding:12px;border-radius:10px;border:1px solid var(--line);text-decoration:none;color:inherit" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir original</a>' +
+      (k < fotos.length - 1 ? '<button class="sec" data-acc="archVer" data-id="' + esc(fotos[k + 1].id) + '">Siguiente ›</button>' : '<span></span>') + '</div>' + archAcciones(x));
+    $('modalC').classList.add('grande');
+  }).catch(function (e) { if (w) w.close(); falla(e); });
+  if (!img) archDetalle(x);
+}
+function archAcciones(x) {
+  return '<label for="ar_cat">Categoría</label><div class="fila"><select id="ar_cat">' + Object.keys(CAT1).map(function (k) { return '<option value="' + k + '"' + (k === x.categoria ? ' selected' : '') + '>' + CAT1[k] + '</option>'; }).join('') + '</select>' +
+    '<button class="sec fijo" data-acc="archCambiar" data-id="' + esc(x.id) + '">Cambiar</button></div>' +
+    '<div class="btns">' + (CL.exp.yo.admin ? '<button class="sec" data-acc="archQuitar" data-id="' + esc(x.id) + '" style="color:var(--egr)">Quitar del expediente</button>' : '') + '<button class="sec" data-acc="mNo">Cerrar</button></div>';
+}
+function archDetalle(x) { modal('<h2>' + esc(x.nombre) + '</h2><p class="nota">' + CAT1[x.categoria] + ' · ' + fechaCorta(x.fecha || '') + ' · ' + esc(firmaDe(x.subido_por)) + '<br>Se abrió en otra pestaña.</p>' + archAcciones(x)); }
+
+/* ---------- equipo clínico (Admin > Ajustes) ---------- */
+var pintarAdminBase = pintarAdmin;
+pintarAdmin = function () {
+  pintarAdminBase();
+  if (S.adm.tab !== 'gestion' || S.u.rol !== 'admin') return;
+  var div = document.createElement('div'); div.className = 'card'; div.id = 'a_equipo'; div.innerHTML = '<h2>Equipo clínico</h2><p class="nota">Cargando…</p>';
+  $('v-admin').appendChild(div);
+  var dw = document.createElement('div'); dw.className = 'card'; dw.id = 'a_wa'; dw.innerHTML = '<h2>Mensajes de WhatsApp</h2><p class="nota">Cargando…</p>';
+  $('v-admin').appendChild(dw); waAdmin();
+  clEquipo(true).then(function (l) {
+    if (!$('a_equipo')) return;
+    var conNueva = l.filter(function (m) { return m.vista_nueva; }).length;
+    $('a_equipo').innerHTML = '<h2>Equipo clínico</h2><p class="nota">Quién ve el expediente, quién escribe notas y quién escribe notas quirúrgicas. El color se usa en la agenda.<br><b>Versión nueva</b> (Agenda, Pacientes, Mensajes e IA): habilitada para ' + conNueva + ' de ' + l.length + '. Los demás ven la app de siempre.</p>' +
+      l.map(function (m) { return '<button class="doc" data-acc="eqEditar" data-id="' + esc(m.correo) + '"><span class="ic" style="background:' + colorDe(m.correo) + ';color:#fff">' + esc(iniciales(m.firma)) + '</span><span class="dx"><b>' + esc(m.firma) + '</b><small>' +
+        (m.admin && m.perfil === 'sin_acceso' ? 'Administrador' : PERFILES[m.perfil]) + (m.notas ? ' · escribe notas' : '') + (m.quirurgica ? ' · quirúrgicas' : '') + (m.vista_nueva ? ' · <b>versión nueva</b>' : '') + '</small></span></button>'; }).join('') +
+      (conNueva < l.length ? '<button class="sec" data-acc="eqTodos" style="margin-top:8px">Habilitar la versión nueva para todo el equipo</button>' : '');
+  }).catch(function (e) { if ($('a_equipo')) $('a_equipo').innerHTML = '<h2>Equipo clínico</h2><div class="aviso">' + esc(e.message) + '</div>'; });
+};
+function eqEditar(correo) {
+  var m = miembro(correo); if (!m) return;
+  var p = (BD.t.perfiles || []).filter(function (x) { return x.correo === correo; })[0] || {};
+  modal('<h2>' + esc(m.nombre) + '</h2><p class="nota" style="margin-top:-6px">' + esc(correo) + '</p>' +
+    '<div class="fila"><div style="flex:0 0 90px"><label for="eq_t">Título</label><select id="eq_t">' + opciones(['Dr.', 'Dra.', 'Lic.', 'Licda.'], '—') + '</select></div><div><label for="eq_n">Nombre completo (como sale en las notas)</label><input id="eq_n" type="text" value="' + esc(p.nombre_completo || '') + '" placeholder="' + esc(m.nombre) + '"></div></div>' +
+    '<label for="eq_p">Perfil</label><select id="eq_p">' + Object.keys(PERFILES).map(function (k) { return '<option value="' + k + '"' + (k === m.perfil ? ' selected' : '') + '>' + PERFILES[k] + '</option>'; }).join('') + '</select>' +
+    '<div class="radios" style="margin-top:12px"><label><input type="checkbox" id="eq_no"' + (m.notas ? ' checked' : '') + '>Escribe notas</label><label><input type="checkbox" id="eq_qx"' + (m.quirurgica ? ' checked' : '') + '>Escribe notas quirúrgicas</label></div>' +
+    '<p class="nota">Asistentes administrativas solo leen. Las notas quirúrgicas son solo para cirujano o médico.</p>' +
+    '<div class="radios" style="margin-top:12px"><label><input type="checkbox" id="eq_vn"' + (m.vista_nueva ? ' checked' : '') + '>Ve la versión nueva (Agenda, Pacientes, Mensajes e IA)</label></div>' +
+    '<label for="eq_c">Color en la agenda</label><input id="eq_c" type="color" value="' + esc(m.color || colorDe(correo)) + '" style="padding:4px;max-width:120px">' +
+    '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="eqGuardar" data-id="' + esc(correo) + '">Guardar</button></div>');
+  $('eq_t').value = p.titulo || '';
+}
+function eqRefrescar() {   // si cambió mi propio perfil, la barra de abajo se acomoda de una vez
+  var yo = (CL.equipo || []).filter(function (x) { return x.correo === S.u.correo; })[0];
+  if (yo && BD.yo) BD.yo.vista_nueva = !!yo.vista_nueva;
+  navClinica(); if (S.vista === 'admin') pintarAdmin();
+  return bdSync().catch(function () {});
+}
+function eqGuardar(correo) {
+  var d = { correo: correo, titulo: $('eq_t').value, nombre_completo: $('eq_n').value.trim(), perfil: $('eq_p').value, notas: $('eq_no').checked, quirurgica: $('eq_qx').checked, color: $('eq_c').value, vista_nueva: $('eq_vn').checked };
+  clRpc('perfil_clinico_guardar', { d: d }).then(function (l) { CL.equipo = l; cerrar(); toast('Perfil guardado.'); return eqRefrescar(); }).catch(falla);
+}
+
+/* ---------- acciones ---------- */
+Object.assign(ACC, {
+  irMas: function (d) { cerrar(); ir(d.v); },
+  agMover: function (d) { CL.dia = sumarDias(CL.dia, (CL.modo === 'dia' ? 1 : 7) * +d.v); pintarAgenda(); },
+  agHoy: function () { CL.dia = S.hoy; pintarAgenda(); },
+  agModo: function (d) { CL.modo = d.v; pintarAgenda(); },
+  agFiltro: function (d) { CL.filtro = d.v; dibujarAgenda(); },
+  citaNueva: function () { clEquipo().then(function () { citaForm(null); }).catch(falla); },
+  citaVer: function (d) { citaVer(d.id); },
+  xpCitaVer: function (d) { var c = CL.exp.citas.filter(function (x) { return x.id === d.id; })[0]; if (c) { CL.citas = (CL.citas || []).filter(function (x) { return x.id !== c.id; }).concat([c]); citaVer(c.id); } },
+  citaEditar: function (d) { citaForm(citaPorId(d.id)); },
+  citaGuardar: function (d) { citaGuardar(d.id); },
+  citaEstado: function (d) {
+    clRpc('cita_estado', { p_id: d.id, p_estado: d.v }).then(function (r) {
+      CL.citas = (CL.citas || []).map(function (c) { return c.id === d.id ? r.cita : c; });
+      cerrar(); toast('Cita: ' + ESTADOS[d.v] + '.'); if (S.vista === 'agenda') dibujarAgenda(); else if (CL.exp) recargarExp();
+      if (r.mensajes && r.mensajes.length) waOfrecer(r.mensajes);
+    }).catch(falla);
+  },
+  citaCobrar: function (d) {
+    var c = citaPorId(d.id); if (!c) return; cerrar();
+    var p = pacPorId(c.paciente_id) || { id: c.paciente_id, nombre: c.paciente, cedula: c.cedula };
+    ir('registrar'); elegirPacForm(p);
+    if (c.servicio && S.cat.conceptos.indexOf(c.servicio) >= 0) $('f_concepto').value = c.servicio;
+    var m = miembro(c.profesional), per = m ? S.cat.personal.filter(function (x) { return norm(m.nombre).indexOf(norm(x)) === 0 || norm(x).indexOf(norm(m.nombre.split(' ')[0])) === 0; })[0] : '';
+    if (per) $('f_personal').value = per;
+    $('f_monto').focus();
+  },
+  citaNota: function (d) { var c = citaPorId(d.id); if (!c) return; abrirExp(c.paciente_id).then(function () { if (CL.exp && CL.exp.paciente.id === c.paciente_id) notaEditor(null, 'consulta', c.id); }); },
+  xpAbrir: function (d) { abrirExp(d.id); },
+  xpCerrar: function () { CL.exp = null; pintarPacientes(); },
+  xpTab: function (d) { CL.tab = d.v; dibujarExp(); },
+  xpCrear: function () { S.crear = { texto: $('xp_q') ? $('xp_q').value : '', inp: null, alElegir: function (p) { abrirExp(p.id, 'ficha'); } }; pacCrearAbrir(); },
+  xpAgendar: function () { var p = CL.exp.paciente; clEquipo().then(function () { citaForm(null, { pac: pacPorId(p.id) || p }); }); },
+  xpEditarNombre: function () { S.crearLuego = null; pacEditar(CL.exp.paciente.id); },
+  xpAccesos: function () {
+    clRpc('accesos_de', { p_paciente: CL.exp.paciente.id }).then(function (l) {
+      modal('<h2>Quién abrió este expediente</h2>' + (l.length ? '<table><tr><th>Fecha</th><th>Persona</th><th>Acción</th></tr>' + l.map(function (a) { return '<tr><td>' + esc(a.ts.slice(0, 10).split('-').reverse().join('-') + ' ' + a.ts.slice(11)) + '</td><td>' + esc(a.nombre) + '</td><td>' + esc(a.accion) + '</td></tr>'; }).join('') + '</table>' : '<p class="nota">Nadie todavía.</p>') +
+        '<div class="btns"><button class="sec" data-acc="mNo">Cerrar</button></div>');
+    }).catch(falla);
+  },
+  notaNueva: function (d) { notaEditor(null, d.v); },
+  notaEditar: function (d) { var n = CL.exp.notas.filter(function (x) { return x.id === d.id; })[0]; if (n) notaEditor(n, n.tipo); },
+  notaMed: function () { $('nt_receta').insertAdjacentHTML('beforeend', recetaFila({})); },
+  notaGuardar: function (d) { notaGuardar(d.v === '1'); },
+  notaCancelar: function () {
+    if (!CL.nota || !CL.nota.cambiado) { CL.nota = null; return cerrar(); }
+    var c = leerNota(), f = $('nt_fecha').value;
+    confirmar('<p>Hay cambios sin guardar en la nota.</p>', 'Descartar cambios').then(function (si) { if (si) { CL.nota = null; } else { notaEditorReabrir(c, f); CL.nota.cambiado = true; } });
+  },
+  notaBorrar: function (d) {
+    confirmar('<p>¿Borrar este borrador? No se puede recuperar.</p>', 'Borrar').then(function (si) {
+      if (si) clRpc('nota_borrar_borrador', { p_nota: d.id }).then(function () { toast('Borrador borrado.'); recargarExp('notas'); }).catch(falla);
+    });
+  },
+  notaAdenda: function (d) {
+    modal('<h2>Agregar adenda</h2><p class="nota">La adenda queda firmada con su nombre debajo de la nota original, que no cambia.</p><textarea id="ad_t" rows="5"></textarea>' +
+      '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="adendaOk" data-id="' + esc(d.id) + '">Firmar adenda</button></div>');
+    $('ad_t').focus();
+  },
+  adendaOk: function (d) { clRpc('nota_adenda', { p_nota: d.id, p_texto: $('ad_t').value }).then(function () { cerrar(); toast('Adenda firmada.'); recargarExp('notas'); }).catch(falla); },
+  antGuardar: antGuardar, fichaGuardar: fichaGuardar,
+  archCat: function (d) { CL.cat = d.v; tabArchivos(); },
+  archSubir: function () { $('arch_in').click(); },
+  archSubirOk: archSubirOk,
+  archVer: function (d) { archVer(d.id); },
+  archCambiar: function (d) {
+    clRpc('archivo_cambiar', { p_id: d.id, d: { categoria: $('ar_cat').value } }).then(function (r) {
+      CL.exp.archivos = CL.exp.archivos.map(function (x) { return x.id === d.id ? r.archivo : x; }); cerrar(); toast('Categoría cambiada.'); dibujarExp();
+    }).catch(falla);
+  },
+  archQuitar: function (d) {
+    var x = archPorId(d.id);
+    modal('<h2>Quitar del expediente</h2><p>«' + esc(x.nombre) + '» dejará de verse en el expediente. Queda anotado quién lo quitó y por qué.</p><label for="aq_m">Motivo</label><input id="aq_m" type="text">' +
+      '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="archQuitarOk" data-id="' + esc(d.id) + '">Quitar</button></div>');
+  },
+  archQuitarOk: function (d) {
+    clRpc('archivo_quitar', { p_id: d.id, p_motivo: $('aq_m').value }).then(function () { CL.exp.archivos = CL.exp.archivos.filter(function (x) { return x.id !== d.id; }); cerrar(); toast('Archivo quitado.'); dibujarExp(); }).catch(falla);
+  },
+  eqEditar: function (d) { eqEditar(d.id); },
+  eqTodos: function () {
+    confirmar('<p>Todo el equipo verá la barra nueva con <b>Agenda, Pacientes y Más</b> la próxima vez que abra la app.</p><p>¿Habilitar para todos?</p>', 'Habilitar para todos').then(function (si) {
+      if (!si) return;
+      var l = (CL.equipo || []).filter(function (m) { return !m.vista_nueva; }), p = Promise.resolve();
+      l.forEach(function (m) { var x = (BD.t.perfiles || []).filter(function (y) { return y.correo === m.correo; })[0] || {};
+        p = p.then(function () { return clRpc('perfil_clinico_guardar', { d: { correo: m.correo, titulo: x.titulo || '', nombre_completo: x.nombre_completo || '', perfil: m.perfil, notas: !!x.escribe_notas, quirurgica: !!x.escribe_quirurgica, color: m.color || '', vista_nueva: true } }, true).then(function (r) { CL.equipo = r; }); }); });
+      p.then(function () { toast('Versión nueva habilitada para todo el equipo.'); return eqRefrescar(); }).catch(falla);
+    });
+  },
+  eqGuardar: function (d) { eqGuardar(d.id); }
+});
+// al cerrar el modal, el editor de notas pierde la clase grande
+var cerrarBase = cerrar;
+cerrar = function (v) { $('modalC').classList.remove('grande'); return cerrarBase(v); };
+var modalBase = modal;
+modal = function (h) { $('modalC').classList.remove('grande'); return modalBase(h); };
+// el equipo se baja al entrar, para saber si mostrar «Pacientes»
+// La versión nueva (Agenda, Pacientes, Mensajes, IA) se habilita persona por persona; los demás ven la barra de siempre.
+function vistaNueva() { return !!(BD.yo && BD.yo.vista_nueva); }
+function navClinica() {
+  var nueva = vistaNueva(), q = function (v) { return document.querySelector('nav [data-v=' + v + ']'); }, yo = CL.equipo ? yoClinico() : { ver: true };
+  q('agenda').hidden = !nueva; q('pacientes').hidden = !nueva || !yo.ver; q('mas').hidden = !nueva;
+  q('productos').hidden = nueva; q('admin').hidden = nueva || S.u.rol !== 'admin';
+}
+function prepararClinica() {
+  navClinica();
+  if (vistaNueva()) clEquipo().then(navClinica).catch(function () {});
+}
+// al salir no queda nada clínico en memoria
+var sbSalirBase = sbSalir;
+sbSalir = function () { WA.datos = null; IA.hist = []; IA.pac = null; CL.exp = null; CL.citas = null; CL.cargadas = ''; CL.equipo = null; CL.urls = {}; CL.recientes = []; CL.nota = null; return sbSalirBase(); };
+// cuando llega un cambio de mi perfil (por ejemplo, me habilitaron la versión nueva), la barra se acomoda sola
+var bdSyncBase = bdSync;
+bdSync = function () { return bdSyncBase.apply(this, arguments).then(function (r) { try { if (S.u && !$('app').hidden) navClinica(); } catch (e) {} return r; }); };
+
+</script>
+<script>
+/* =====================================================================
+   SIAMO · Mensajes de WhatsApp (recordatorios y recomendaciones) y preguntas a la IA
+   ===================================================================== */
+var WA = { datos: null, adm: null }, IA = { pac: null, hist: [], ocupado: false };
+function waCargar() { return clRpc('wa_lista', {}, true).then(function (d) { WA.datos = d; return d; }).catch(function () { return WA.datos; }); }
+function waEnlace(m) { return 'https://wa.me/' + encodeURIComponent(m.telefono) + '?text=' + encodeURIComponent(m.texto); }
+function waTitulo(m) {
+  return (m.tipo === 'recordatorio' ? 'Recordatorio' : esc(m.plantilla)) + ' · ' + esc(m.paciente) + (m.tipo === 'recordatorio' ? ' · cita ' + (m.para_fecha === S.hoy ? 'hoy' : m.para_fecha === sumarDias(S.hoy, 1) ? 'mañana' : fechaCorta(m.para_fecha)) + (m.hora ? ' ' + m.hora : '') : '');
+}
+function waFila(m) {
+  var auto = m.auto && m.estado === 'pendiente';
+  return '<div class="card" style="box-shadow:none;margin-bottom:8px;padding:10px 12px"><b>' + waTitulo(m) + '</b>' +
+    (m.estado === 'fallido' ? '<div class="aviso" style="margin:6px 0">No se pudo enviar automáticamente: ' + esc(m.error || 'error') + '</div>' : '') +
+    (auto ? '<p class="nota">Se envía solo en unos minutos.</p>' : m.estado === 'enviando' ? '<p class="nota">Enviándose…</p>' : '') +
+    '<p class="nota" style="white-space:pre-wrap;max-height:4.2em;overflow:hidden">' + esc(m.texto) + '</p>' +
+    (m.estado === 'enviando' ? '' : '<div class="fila" style="margin-top:8px"><a class="pri" data-acc="waEnviado" data-id="' + esc(m.id) + '" href="' + esc(waEnlace(m)) + '" target="_blank" rel="noopener" style="text-align:center;padding:11px;border-radius:10px;text-decoration:none;font-weight:600;background:var(--pri);color:var(--pritx)">' + (auto ? 'Enviar ya por WhatsApp' : 'Enviar por WhatsApp') + '</a>' +
+      '<button class="sec fijo" data-acc="waDescartar" data-id="' + esc(m.id) + '">Descartar</button></div>') + '</div>';
+}
+function waListaModal() {
+  var d = WA.datos || { pendientes: [], recientes: [], auto: false };
+  var rec = d.pendientes.filter(function (m) { return m.tipo === 'recordatorio'; }), otros = d.pendientes.filter(function (m) { return m.tipo !== 'recordatorio'; });
+  modal('<h2>Mensajes de WhatsApp</h2>' +
+    '<p class="nota" style="margin-top:-6px">' + (d.auto ? 'El envío automático está activo.' : 'Los recordatorios de las citas de mañana aparecen aquí a las 6:00 p. m. Toque «Enviar por WhatsApp» en cada uno: se abre el chat con el texto listo.') + '</p>' +
+    (rec.length ? '<label>Recordatorios de cita (' + rec.length + ')</label>' + rec.map(waFila).join('') : '') +
+    (otros.length ? '<label>Recomendaciones (' + otros.length + ')</label>' + otros.map(waFila).join('') : '') +
+    (!d.pendientes.length ? '<div class="vacio">No hay mensajes por enviar.</div>' : '') +
+    (d.recientes.length ? '<label>Enviados recientemente</label>' + d.recientes.slice(0, 12).map(function (m) {
+      return '<div class="doc" style="cursor:default"><span class="ic">' + (m.via === 'auto' ? 'AUTO' : 'OK') + '</span><span class="dx"><b>' + waTitulo(m) + '</b><small>' + esc(String(m.enviado_en || '').slice(11)) + ' · ' + esc(fechaCorta(String(m.enviado_en || '').slice(0, 10))) +
+        (m.respuesta ? ' · Respondió: «' + esc(m.respuesta) + '»' : '') + '</small></span>' + (m.via === 'manual' ? '<button class="mini" data-acc="waNoSalio" data-id="' + esc(m.id) + '">No se envió</button>' : '') + '</div>'; }).join('') : '') +
+    '<div class="btns"><button class="sec" data-acc="mNo">Cerrar</button></div>');
+}
+/** Después de atender una cita (o con el botón): muestra las recomendaciones que tocan. */
+function waOfrecer(l) {
+  var auto = l.every(function (m) { return m.auto; });
+  modal('<h2>Recomendaciones para ' + esc(l[0].paciente.split(' ')[0]) + '</h2>' +
+    (auto ? '<p class="nota">Se le enviarán solas por WhatsApp en unos minutos.</p>' : '<p class="nota">Toque el botón para abrir WhatsApp con el texto listo.</p>') +
+    l.map(waFila).join('') + '<div class="btns"><button class="sec" data-acc="mNo">' + (auto ? 'Entendido' : 'Más tarde') + '</button></div>');
+  waCargar();
+}
+function waQuitar(id) { if (WA.datos) WA.datos.pendientes = WA.datos.pendientes.filter(function (m) { return m.id !== id; }); }
+/* ---------- Admin: plantillas ---------- */
+function waAdmin() {
+  clRpc('plantillas_wa_admin', {}, true).then(function (d) {
+    WA.adm = d; if (!$('a_wa')) return;
+    $('a_wa').innerHTML = '<h2>Mensajes de WhatsApp</h2><p class="nota">' + (d.auto ? 'Envío automático activo.' : 'Envío automático: todavía no conectado. Los mensajes se envían con un toque desde Agenda > Mensajes.') +
+      (d.ultimo_error ? '<br><span style="color:var(--egr)">Último error de WhatsApp: ' + esc(d.ultimo_error) + '</span>' : '') + '</p>' +
+      d.plantillas.map(function (p) { return '<button class="doc" data-acc="waPlEditar" data-id="' + esc(p.id) + '"><span class="ic" style="' + (p.activa ? 'background:var(--pri);color:var(--pritx)' : '') + '">' + (p.activa ? 'SÍ' : 'NO') + '</span><span class="dx"><b>' + esc(p.nombre) + '</b><small>' +
+        (p.activa ? 'Activa' : 'Apagada: revise el texto y actívela') + (p.tipo === 'recordatorio' ? ' · a las 6:00 p. m. del día anterior' : ' · ' + (p.frecuencia === 'primera_vez' ? 'solo la primera vez' : 'cada vez') + ' · servicios: ' + esc(p.patrones)) + (p.plantilla_meta ? ' · automática' : '') + '</small></span></button>'; }).join('') +
+      '<button class="sec" data-acc="waPlEditar" data-id="" style="margin-top:8px">Nueva plantilla de recomendaciones</button>';
+  }).catch(function (e) { if ($('a_wa')) $('a_wa').innerHTML = '<h2>Mensajes de WhatsApp</h2><div class="aviso">' + esc(e.message) + '</div>'; });
+}
+function waParaMeta(t) { var i = 0, v = {}; return String(t || '').replace(/\{(nombre|fecha|hora|servicio|profesional)\}/g, function (_, k) { if (!v[k]) v[k] = ++i; return '{{' + v[k] + '}}'; }); }
+function waPlEditar(id) {
+  var p = ((WA.adm || {}).plantillas || []).filter(function (x) { return x.id === id; })[0] || { id: '', tipo: 'recomendacion', nombre: '', patrones: '', frecuencia: 'siempre', texto: 'Hola {nombre}, ', plantilla_meta: '', activa: false }, rec = p.tipo === 'recordatorio';
+  modal('<h2>' + (p.id ? esc(p.nombre) : 'Nueva plantilla') + '</h2>' +
+    '<label for="wp_n">Nombre</label><input id="wp_n" type="text" value="' + esc(p.nombre) + '" placeholder="Recomendaciones post-…">' +
+    (rec ? '' : '<label for="wp_p">Servicios que la activan (palabras separadas por coma)</label><input id="wp_p" type="text" value="' + esc(p.patrones) + '" placeholder="botox, toxina">' +
+      '<label for="wp_f">¿Cuándo se envía?</label><select id="wp_f"><option value="siempre">Cada vez que se atiende ese servicio</option><option value="primera_vez">Solo la primera vez (tratamientos repetidos)</option></select>') +
+    '<label for="wp_t">Texto del mensaje <small id="wp_c"></small></label><textarea id="wp_t" rows="9">' + esc(p.texto) + '</textarea>' +
+    '<p class="nota">Puede usar {nombre}' + (rec ? ', {fecha} y {hora}' : ', {servicio} y {profesional}') + '. Máximo 1000 caracteres.</p>' +
+    '<div class="radios"><label><input type="checkbox" id="wp_a"' + (p.activa ? ' checked' : '') + '>Activa (ya revisé el texto)</label></div>' +
+    '<label for="wp_m">Nombre de la plantilla aprobada en WhatsApp Business (para envío automático)</label><input id="wp_m" type="text" value="' + esc(p.plantilla_meta || '') + '" placeholder="vacío = se envía con un toque" autocapitalize="none">' +
+    '<label for="wp_x">Texto para registrar la plantilla en Meta</label><textarea id="wp_x" rows="4" readonly></textarea>' +
+    '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button><button class="pri" data-acc="waPlGuardar" data-id="' + esc(p.id) + '">Guardar</button></div>');
+  $('modalC').classList.add('grande');
+  if (!rec) $('wp_f').value = p.frecuencia;
+  var act = function () { var t = $('wp_t').value; $('wp_c').textContent = '(' + t.length + ' de 1000)'; $('wp_x').value = waParaMeta(t); };
+  $('wp_t').addEventListener('input', act); act();
+}
+/* ---------- IA ---------- */
+var IA_PARO = { para: 1, que: 1, los: 1, las: 1, del: 1, con: 1, una: 1, uno: 1, por: 1, usa: 1, sus: 1, cual: 1, como: 1, cuando: 1, cuanto: 1, cuanta: 1, pago: 1, tiene: 1, tuvo: 1, hizo: 1, ultimo: 1, ultima: 1, sobre: 1, desde: 1, este: 1, esta: 1, fue: 1, son: 1, hay: 1, quien: 1, toma: 1, dia: 1, vez: 1 };
+function iaCandidatos(q) {
+  var nq = ' ' + norm(q).replace(/[¿?¡!"«»:;()]/g, ' ').replace(/\s+/g, ' ') + ' ', set = {};
+  nq.trim().split(' ').forEach(function (w) { if (w.length >= 3 && !IA_PARO[w]) set[w] = 1; });
+  var l = [], max = 0;
+  S.pacs.forEach(function (p) {
+    var k = norm(p.nombre).split(' ').filter(function (w) { return set[w]; }).length;
+    if (p.sobrenombre && norm(p.sobrenombre).split(/\s*,\s*/).some(function (s) { return s.length >= 3 && nq.indexOf(' ' + s + ' ') >= 0; })) k += 2;
+    if (k > 0) { l.push({ p: p, k: k }); if (k > max) max = k; }
+  });
+  return l.filter(function (x) { return x.k === max; }).map(function (x) { return x.p; }).sort(function (a, b) { return (b.visitas || 0) - (a.visitas || 0) || a.nombre.localeCompare(b.nombre); });
+}
+function iaModal(pendiente) {
+  var p = IA.pac;
+  modal('<h2>✦ IA · ' + esc(p.nombre) + '</h2><p class="nota" style="margin-top:-6px">Responde solo con lo que está en el expediente y los pagos de este paciente. Verifique siempre la fuente que cita. Cada pregunta queda registrada.</p>' +
+    '<div id="ia_h">' + IA.hist.map(function (h) { return '<div class="adenda" style="margin:8px 0"><div class="meta"><b>' + esc(h.p) + '</b></div><div style="white-space:pre-wrap">' + esc(h.r) + '</div></div>'; }).join('') +
+    (pendiente ? '<div class="adenda" style="margin:8px 0"><div class="meta"><b>' + esc(pendiente) + '</b></div><div class="nota">Leyendo el expediente…</div></div>' : '') + '</div>' +
+    '<div class="fila" style="margin-top:10px"><input id="ia_p" type="text" autocomplete="off" placeholder="Otra pregunta sobre este paciente"' + (pendiente ? ' disabled' : '') + '><button class="pri fijo" data-acc="iaEnviar"' + (pendiente ? ' disabled' : '') + '>Preguntar</button></div>' +
+    '<div class="btns">' + (S.u.rol === 'admin' ? '<button class="sec" data-acc="iaHistorial">Preguntas anteriores</button>' : '') + '<button class="sec" data-acc="xpAbrir" data-id="' + esc(p.id) + '">Abrir expediente</button><button class="sec" data-acc="mNo">Cerrar</button></div>');
+  $('modalC').classList.add('grande');
+  var i = $('ia_p'); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') ACC.iaEnviar(); }); if (!pendiente) i.focus();
+  $('modalC').scrollTop = $('modalC').scrollHeight;
+}
+function iaPreguntar(pregunta) {
+  pregunta = String(pregunta || '').trim(); if (!pregunta || IA.ocupado || !IA.pac) return;
+  IA.ocupado = true; iaModal(pregunta);
+  var pid = IA.pac.id;
+  Promise.resolve(SB.auth.getSession()).then(function (r) {
+    var tk = r && r.data && r.data.session && r.data.session.access_token; if (!tk) throw new Error('Su sesión venció. Vuelva a entrar.');
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 75000);   // leer un expediente largo puede tardar
+    return fetch(SB_URL + '/functions/v1/ia', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + tk }, signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ paciente_id: pid, pregunta: pregunta, historial: IA.hist.slice(-4) }) }).then(function (x) { clearTimeout(t); return x; }, function (e) { clearTimeout(t); throw e; });
+  }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error((d && (d.mensaje || d.message || d.msg)) || 'La IA no respondió (error ' + r.status + ').'); return d; }, function () { throw new Error('La IA no respondió (error ' + r.status + ').'); }); })
+    .then(function (d) { IA.ocupado = false; if (!IA.pac || IA.pac.id !== pid) return; IA.hist.push({ p: pregunta, r: d.respuesta }); if (!$('modal').hidden && $('ia_h')) iaModal(); })
+    .catch(function (e) { IA.ocupado = false; if (!$('modal').hidden && $('ia_h')) iaModal(); toast(e && e.name === 'AbortError' ? 'La IA tardó demasiado. Intente de nuevo.' : (e.message || 'La IA no respondió.'), true); });
+}
+function iaAbrir(p, pregunta) { if (!IA.pac || IA.pac.id !== p.id) IA.hist = []; IA.pac = { id: p.id, nombre: p.nombre }; if (pregunta) iaPreguntar(pregunta); else iaModal(); }
+
+Object.assign(ACC, {
+  waLista: function () { waCargar().then(waListaModal); },
+  waEnviado: function (d) {   // el enlace abre WhatsApp; aquí solo se anota
+    waQuitar(d.id); var b = document.querySelector('#modalC [data-acc="waEnviado"][data-id="' + d.id + '"]'); if (b) { b.textContent = 'Abierto en WhatsApp ✓'; b.style.opacity = '.6'; }
+    clRpc('wa_marcar', { p_id: d.id, p_estado: 'enviado' }, true).then(function () { waCargar().then(function () { if (S.vista === 'agenda' && $('modal').hidden) dibujarAgenda(); }); }).catch(falla);
+  },
+  waDescartar: function (d) { clRpc('wa_marcar', { p_id: d.id, p_estado: 'cancelado' }).then(function () { waQuitar(d.id); toast('Mensaje descartado.'); waCargar().then(waListaModal); }).catch(falla); },
+  waNoSalio: function (d) { clRpc('wa_marcar', { p_id: d.id, p_estado: 'pendiente' }).then(function () { waCargar().then(waListaModal); }).catch(falla); },
+  waRecomendar: function (d) {
+    waCargar().then(function (w) {
+      var pls = (w && w.plantillas) || [];
+      if (!pls.length) return toast(S.u.rol === 'admin' ? 'No hay plantillas activas. Revíselas y actívelas en Más > Admin > Ajustes > Mensajes de WhatsApp.' : 'Todavía no hay recomendaciones activas. Pídale al administrador que las active.', true);
+      modal('<h2>Enviar recomendaciones</h2><div class="masmenu">' + pls.map(function (p) { return '<button class="sec" data-acc="waRecOk" data-id="' + esc(d.id) + '" data-v="' + esc(p.id) + '" data-k="' + esc(d.v || '') + '">' + esc(p.nombre) + '</button>'; }).join('') + '</div><div class="btns"><button class="sec" data-acc="mNo">Cancelar</button></div>');
+    });
+  },
+  waRecOk: function (d) { clRpc('wa_recomendar_manual', { p_paciente: d.id, p_plantilla: d.v, p_cita: d.k || null }).then(function (r) { waOfrecer([r.mensaje]); }).catch(falla); },
+  waPlEditar: function (d) { waPlEditar(d.id); },
+  waPlGuardar: function (d) {
+    var x = { id: d.id, nombre: $('wp_n').value, texto: $('wp_t').value, activa: $('wp_a').checked, plantilla_meta: $('wp_m').value.trim(), patrones: $('wp_p') ? $('wp_p').value : '', frecuencia: $('wp_f') ? $('wp_f').value : 'siempre' };
+    clRpc('plantilla_wa_guardar', { d: x }).then(function (r) { WA.adm = r; cerrar(); toast('Plantilla guardada.'); pintarAdmin(); }).catch(falla);
+  },
+  iaAbrir: function (d) { var p = pacPorId(d.id) || (CL.exp && CL.exp.paciente); if (p) iaAbrir(p); },
+  iaEnviar: function () { var i = $('ia_p'); if (i) iaPreguntar(i.value); },
+  iaGlobal: function () {
+    var q = $('ia_q').value.trim(); if (q.length < 5) return toast('Escriba la pregunta con el nombre del paciente.', true);
+    var l = iaCandidatos(q);
+    if (!l.length) return toast('No encontré a ese paciente. Escriba su nombre como está en la lista, o búsquelo arriba y use «Preguntar a la IA» en su expediente.', true);
+    if (l.length === 1) return iaAbrir(l[0], q);
+    IA.pregunta = q;
+    modal('<h2>¿Sobre cuál paciente?</h2><p class="nota" style="margin-top:-6px">«' + esc(q) + '»</p>' + l.slice(0, 10).map(function (p) { return '<button class="doc" data-acc="iaElegir" data-id="' + esc(p.id) + '"><span class="ic">' + esc(iniciales(p.nombre)) + '</span><span class="dx"><b>' + esc(p.nombre) + '</b><small>' + esc(detallePac(p) || 'Sin cédula') + '</small></span></button>'; }).join('') +
+      (l.length > 10 ? '<p class="nota">Hay ' + l.length + ' pacientes que coinciden. Agregue un apellido a la pregunta.</p>' : '') + '<div class="btns"><button class="sec" data-acc="mNo">Cancelar</button></div>');
+  },
+  iaElegir: function (d) { var p = pacPorId(d.id); if (p) iaAbrir(p, IA.pregunta); },
+  iaHistorial: function () {
+    clRpc('ia_historial', { p_paciente: IA.pac.id }).then(function (l) {
+      modal('<h2>Preguntas a la IA · ' + esc(IA.pac.nombre) + '</h2>' + (l.length ? l.map(function (x) { return '<div class="adenda" style="margin:8px 0"><div class="meta">' + esc(x.ts.slice(0, 10).split('-').reverse().join('-') + ' ' + x.ts.slice(11)) + ' · ' + esc(x.quien) + '</div><b>' + esc(x.pregunta) + '</b><div style="white-space:pre-wrap">' + esc(x.respuesta || '(sin respuesta)') + '</div></div>'; }).join('') : '<p class="nota">Nadie ha preguntado todavía.</p>') +
+        '<div class="btns"><button class="sec" data-acc="mNo">Cerrar</button></div>'); $('modalC').classList.add('grande');
+    }).catch(falla);
+  }
+});
+
 </script>
 </body>
 </html>
