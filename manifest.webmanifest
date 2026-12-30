@@ -1,0 +1,14 @@
+{
+  "name": "SIAMO · Depiarte",
+  "short_name": "SIAMO",
+  "description": "Ingresos, egresos, productos e inventario de la clínica",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f6",
+  "theme_color": "#0f6e6e",
+  "lang": "es",
+  "icons": [
+    { "src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
