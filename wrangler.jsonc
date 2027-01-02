@@ -1,0 +1,9 @@
+{
+  // SIAMO en Cloudflare: solo archivos fijos. Los datos siguen en Supabase.
+  "name": "siamo-app",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": ".", "html_handling": "none", "not_found_handling": "none" },
+  "routes": [{ "pattern": "app.siamoclinica.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

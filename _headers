@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=15552000
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+
+/icono.png
+  Cache-Control: public, max-age=86400
